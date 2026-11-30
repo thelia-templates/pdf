@@ -12,6 +12,9 @@ The invoice and the delivery note print the notes the shop wrote for the custome
 - The invoice prints the notes of the order that an administrator marked visible to the customer, under the delivery module, and the delivery note prints them in a block of their own after the delivery module. Nothing is printed for an order without such a note; an internal note is never printed. The text keeps its line breaks and is escaped.
 - The label "Notes:" in English, French, German, Spanish, Italian, Dutch, Hungarian, Russian, Turkish and Persian (`translations/` and, where the language has one, `I18n/`); the other languages fall back to English.
 
+### Changed
+- The credit note writes the quantity of a line as the order sold it, with its decimals and its unit ("1,25 kg" in French, "2" for a line sold by the piece), through the `format_quantity` filter, as the invoice does. The decimals and the unit come from the `credit-note-detail` loop of CreditNote 5.1; with an older CreditNote the quantity is written as a whole number, as before.
+
 ## [1.5.0] 2026-11-19
 
 The invoice and the delivery note show the components of a product bundle. Needs Thelia core 3.4, which stores bundles (`LINE_TYPE` and `PARENT` on the `order_product` loop).

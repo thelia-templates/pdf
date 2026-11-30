@@ -303,7 +303,7 @@
             <td><p class="align-right">{{ format_money(detail.PRICE, currency) }}</p></td>
             <td><p class="align-right">{{ tax_rate }} %</p></td>
             <td><p class="align-right">{{ format_money(detail.PRICE_WITH_TAX, currency) }}</p></td>
-            <td><p class="align-center">{{ detail.QUANTITY }}</p></td>
+            <td><p class="align-center">{{ detail.QUANTITY|format_quantity(detail.QUANTITY_DECIMALS|default(0), detail.UNIT_CODE|default(null), document_locale) }}</p></td>
             <td><p class="align-right">{{ format_money(detail.PRICE_WITH_TAX * detail.QUANTITY, currency) }}</p></td>
         </tr>
 
