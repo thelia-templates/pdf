@@ -93,4 +93,13 @@ return [
     'Location' => 'Emplacement',
     'Nothing to pick: this order only holds virtual products.' => 'Rien à préparer : cette commande ne contient que des produits virtuels.',
     'Paid by %module%' => 'Réglé par %module%',
+    'QUOTE' => 'DEVIS',
+    'Quote REF' => 'Référence du devis',
+    'Revision' => 'Révision',
+    'Quote date' => 'Date du devis',
+    'Valid until' => 'Valable jusqu\'au',
+    'Catalogue price' => 'Prix catalogue',
+    'Negotiated price' => 'Prix négocié',
+    'Message from the shop' => 'Message de la boutique',
+    'Total of the lines without tax' => 'Total des lignes HT',
 ];
