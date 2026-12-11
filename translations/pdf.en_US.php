@@ -109,4 +109,5 @@ return [
     'Supplier ref' => 'Supplier ref',
     'Unit price without tax' => 'Unit price without tax',
     'Payment terms' => 'Payment terms',
+    'Placed by' => 'Placed by',
 ];

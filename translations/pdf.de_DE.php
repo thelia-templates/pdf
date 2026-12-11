@@ -98,4 +98,5 @@ return [
     'Unit price without tax' => 'Stückpreis exkl. Steuern',
     'Payment terms' => 'Zahlungsbedingungen',
     'Order date' => 'Bestelldatum',
+    'Placed by' => 'Aufgegeben von',
 ];

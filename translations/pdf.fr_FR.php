@@ -111,4 +111,5 @@ return [
     'Supplier ref' => 'Réf. fournisseur',
     'Unit price without tax' => 'Prix unitaire HT',
     'Payment terms' => 'Conditions de paiement',
+    'Placed by' => 'Passée par',
 ];

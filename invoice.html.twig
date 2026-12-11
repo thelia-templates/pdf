@@ -155,6 +155,12 @@
                 <tr>
                     <td><h3>{{ 'Customer Number'|trans({}, 'pdf', document_locale) }} : <span>{% for customer in loop('customer.invoice', 'customer', {id: order.CUSTOMER, current: 0}) %}{{ customer.REF }}{% endfor %}</span></h3></td>
                 </tr>
+                {# The sales representative who placed the order on behalf of the customer. `is defined` keeps an older core, whose order loop does not publish it, unchanged. #}
+                {% if order.PLACED_BY_ADMIN_NAME is defined and order.PLACED_BY_ADMIN_NAME %}
+                <tr>
+                    <td><h3>{{ 'Placed by'|trans({}, 'pdf', document_locale) }} : <span>{{ order.PLACED_BY_ADMIN_NAME }}</span></h3></td>
+                </tr>
+                {% endif %}
                 {% for fragment in hook_block('invoice.information', {order: order_id, fields: 'title,value'}) %}
                 <tr>
                     <td><h3>{{ fragment.title }} : <span>{{ fragment.value }}</span></h3></td>
