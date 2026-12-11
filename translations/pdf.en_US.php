@@ -100,4 +100,13 @@ return [
     'Negotiated price' => 'Negotiated price',
     'Message from the shop' => 'Message from the shop',
     'Total of the lines without tax' => 'Total of the lines without tax',
+    'PURCHASE ORDER' => 'PURCHASE ORDER',
+    'Purchase order REF' => 'Purchase order REF',
+    'Expected on' => 'Expected on',
+    'Supplier acknowledgement' => 'Supplier acknowledgement',
+    'Customer order' => 'Customer order',
+    'Supplier' => 'Supplier',
+    'Supplier ref' => 'Supplier ref',
+    'Unit price without tax' => 'Unit price without tax',
+    'Payment terms' => 'Payment terms',
 ];

@@ -102,4 +102,13 @@ return [
     'Negotiated price' => 'Prix négocié',
     'Message from the shop' => 'Message de la boutique',
     'Total of the lines without tax' => 'Total des lignes HT',
+    'PURCHASE ORDER' => 'BON DE COMMANDE',
+    'Purchase order REF' => 'Référence du bon de commande',
+    'Expected on' => 'Livraison prévue le',
+    'Supplier acknowledgement' => 'Accusé de réception fournisseur',
+    'Customer order' => 'Commande client',
+    'Supplier' => 'Fournisseur',
+    'Supplier ref' => 'Réf. fournisseur',
+    'Unit price without tax' => 'Prix unitaire HT',
+    'Payment terms' => 'Conditions de paiement',
 ];
