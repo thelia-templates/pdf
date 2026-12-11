@@ -14,6 +14,8 @@ The invoice and the delivery note print the notes the shop wrote for the custome
 - The label "Paid by %module%" in German, English, Spanish, French, Italian and Dutch.
 - `quote.html.twig`, the document of a negotiated quote, laid out like the invoice: the lines with their catalogue and negotiated prices, the discount, the postage, the totals, the message of the shop, the validity date, the addresses copied when the quote was sent and the reverse charge mention when the buyer owes the VAT. Thelia core renders it from 3.5 on; an older core never asks for it.
 - Its labels in English, French and German.
+- `supplier_order.html.twig`, the purchase order sent to a supplier: shop and supplier blocks, number, dates, the lines (supplier reference, product, quantity, unit price, expected date, total) with a table header repeated on each page, the total without tax, the payment terms and, when the order answers a customer order, its reference. Nothing of the end customer is printed. Thelia core renders it with the variables `supplier_order`, `supplier`, `lines` and `totals`; an older core never asks for it.
+- Its labels in English, French and German.
 
 ### Changed
 - The invoice prints every instant means that paid part of the order, read from the payment parts of the core: a credit note keeps its line with its number, and any other means (the customer credit of CreditAccount, a gift card) gets a line "Paid by" with its module and amount. The line "Balance paid by" gives the amount of the primary part, so it is right when an order is paid by a credit note and another means together. The total does not change, and an order paid with one payment module prints the invoice it always printed.
