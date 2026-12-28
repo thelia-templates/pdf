@@ -14,7 +14,7 @@ return [
     'Customer Number' => 'Número do cliente',
     'DELIVERY' => 'ENTREGA',
     'Delivery address' => 'Endereço de entrega',
-    'Email: ' => 'Email',
+    'Email: ' => 'Email: ',
     'INVOICE' => 'Fatura',
     'Invoice REF' => 'Ref de fatura',
     'Invoice address' => 'Endereço de fatura',

@@ -18,7 +18,7 @@ return [
     'Delivery address' => 'Adresse de livraison',
     'Delivery module' => 'Module de livraison',
     'Discount with tax' => 'Remise TTC',
-    'Email: ' => 'Email :',
+    'Email: ' => 'Email : ',
     'INVOICE' => 'FACTURE',
     'Invoice REF' => 'Numéro de facture',
     'Invoice address' => 'Adresse de facturation',
