@@ -37,7 +37,7 @@ return [
     'Customer Number' => 'Numero cliente',
     'Customer discount rate' => 'Tasso di sconto del cliente',
     'Customer' => 'Cliente',
-    'DELIVERY' => 'CONSEGNA',
+    'DELIVERY' => 'BOLLA DI CONSEGNA',
     'Discount with tax' => 'Sconto tasse incluse',
     'INVOICE' => 'FATTURA',
     'Instructions' => 'Istruzioni',
@@ -62,7 +62,7 @@ return [
     'Total without tax' => 'Totale senza tasse',
     'VAT number' => 'Partita IVA',
     'page' => 'pagina',
-    'product' => 'prodotto',
+    'product' => 'Prodotto',
     'CREDIT NOTE' => 'NOTA DI CREDITO',
     'Credit note REF' => 'Numero nota di credito',
     'Credit note date' => 'Data nota di credito',
@@ -77,4 +77,5 @@ return [
     'Paid by credit note %ref%' => 'Pagato con nota di credito %ref%',
     'Balance paid by %module%' => 'Saldo pagato con %module%',
     'Paid by %module%' => 'Pagato con %module%',
+    'Of which tax' => 'di cui IVA',
 ];

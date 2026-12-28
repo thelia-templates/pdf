@@ -14,7 +14,7 @@ return [
     'APE code: ' => 'APE code: ',
     'Customer Number' => 'Kundennummer',
     'Customer VAT: ' => 'USt-IdNr. des Kunden: ',
-    'DELIVERY' => 'LIEFERUNG',
+    'DELIVERY' => 'LIEFERSCHEIN',
     'Delivery address' => 'Lieferadresse',
     'Delivery module' => 'Liefermodul',
     'Discount' => 'Rabatt',
@@ -99,4 +99,5 @@ return [
     'Payment terms' => 'Zahlungsbedingungen',
     'Order date' => 'Bestelldatum',
     'Placed by' => 'Aufgegeben von',
+    'Of which tax' => 'davon MwSt.',
 ];

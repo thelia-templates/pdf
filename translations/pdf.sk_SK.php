@@ -38,6 +38,6 @@ return [
     'delivery.imprint' => 'delivery.imprint',
     'invoice.imprint' => 'invoice.imprint',
     'page' => 'stránka',
-    'product' => 'produkt',
+    'product' => 'Produkt',
     'Included in the bundle' => 'Súčasť balíka',
 ];

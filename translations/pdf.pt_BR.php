@@ -17,7 +17,7 @@ return [
     'DELIVERY' => 'ENTREGA',
     'Delivery address' => 'Endereço de entrega',
     'EORI: ' => 'EORI: ',
-    'Email: ' => 'Email',
+    'Email: ' => 'Email: ',
     'Exempt from registration with the trade and companies register (RCS) and the trade register (RM)' => 'Exempt from registration with the trade and companies register (RCS) and the trade register (RM)',
     'INVOICE' => 'Fatura',
     'Invoice REF' => 'Ref de fatura',
@@ -35,6 +35,6 @@ return [
     'delivery.imprint' => 'delivery.imprint',
     'invoice.imprint' => 'invoice.imprint',
     'page' => 'página',
-    'product' => 'produto',
+    'product' => 'Produto',
     'Included in the bundle' => 'Incluído no pacote',
 ];

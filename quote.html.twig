@@ -208,7 +208,7 @@
                 {% if has_discount %}
                 <tr>
                     <td class="table-3-1"><p>{{ 'Discount with tax'|trans({}, 'pdf', document_locale) }}</p></td>
-                    <td class="table-3-1 align-right"><p>{{ discount }}</p></td>
+                    <td class="table-3-1 align-right"><p>- {{ discount }}</p></td>
                 </tr>
                 {% endif %}
                 <tr>

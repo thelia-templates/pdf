@@ -44,6 +44,6 @@ return [
     'VAT not applicable, article 293 B of the French tax code' => 'VAT not applicable, article 293 B of the French tax code',
     'VAT: ' => 'VAT: ',
     'page' => 'страница',
-    'product' => 'товар',
+    'product' => 'Товар',
     'Included in the bundle' => 'Входит в набор',
 ];
