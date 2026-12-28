@@ -36,6 +36,7 @@ return [
     'Phone: ' => 'Phone: ',
     'Postage' => 'Postage',
     'Postage tax amount' => 'Postage tax amount',
+    'Sub-Total tax amount' => 'Sub-Total tax amount',
     'Postage with tax' => 'Postage with tax',
     'Postage without tax' => 'Postage without tax',
     'Product' => 'Product',
