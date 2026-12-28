@@ -417,10 +417,27 @@
                 </tr>
                 {% endif %}
 
-                {# The parts that paid the order (core `order_payment_part` loop): every instant means (a credit note, the customer credit, a gift card), then the balance its provider charged. Settlements, not discounts: the total above does not change. An order paid with one payment module has no part and prints the invoice it always printed. A credit note keeps its number, read from the CreditNote module while it is active. #}
+                {# The parts that paid the order (core `order_payment_part` loop): every instant means (a credit note, the customer credit, a gift card), then the balance its provider charged. Settlements, not discounts: the total above does not change. An order paid with one payment module has no part and prints the invoice it always printed. A credit note keeps its number, read from the CreditNote module while it is active. An order paid by credit note before the parts existed has no credit note part: the module still says what was used. #}
                 {% set paymentParts = loop('invoice-payment-parts', 'order_payment_part', {order: order_id}) %}
-                {% set creditNoteActive = paymentParts|length > 0 and loopCount('module', {code: 'CreditNote', active: 1}) > 0 %}
+                {% set creditNoteActive = loopCount('module', {code: 'CreditNote', active: 1}) > 0 %}
                 {% set firstCreditNotePart = paymentParts|filter(part => part.PAYMENT_MODULE_CODE == 'CreditNote')|first %}
+                {% if creditNoteActive and not firstCreditNotePart %}
+                {% set creditNoteUses = loop('order-credit-notes', 'order-credit-note', {order: order_id}) %}
+                {% for creditNoteUse in creditNoteUses %}
+                <tr>
+                    <td class="table-3-1"><p>{{ 'Paid by credit note %ref%'|trans({'%ref%': creditNoteUse.REF}, 'pdf', document_locale) }}</p></td>
+                    <td class="table-3-1 align-right"><p>{{ format_money(creditNoteUse.AMOUNT, currency) }}</p></td>
+                </tr>
+                {% endfor %}
+                {# With parts, the balance is one of them. #}
+                {% set leftByCreditNotes = order.TOTAL_TAXED_AMOUNT - creditNoteUses|reduce((paid, creditNoteUse) => paid + creditNoteUse.AMOUNT, 0) %}
+                {% if creditNoteUses|length and not paymentParts|length and leftByCreditNotes >= 0.005 %}
+                <tr>
+                    <td class="table-3-1"><p>{% for module in loop('balance-payment-module', 'module', {id: order.PAYMENT_MODULE}) %}{{ 'Balance paid by %module%'|trans({'%module%': module.TITLE}, 'pdf', document_locale) }}{% endfor %}</p></td>
+                    <td class="table-3-1 align-right"><p>{{ format_money(leftByCreditNotes, currency) }}</p></td>
+                </tr>
+                {% endif %}
+                {% endif %}
                 {% for part in paymentParts %}
                 {% if part.PAYMENT_MODULE_CODE == 'CreditNote' and creditNoteActive %}
                 {% if part.ID == firstCreditNotePart.ID %}
