@@ -189,10 +189,22 @@
                     <td class="table-3-1 align-right"><p>{{ postage_untaxed }}</p></td>
                 </tr>
                 {% endif %}
+                {# A core that hands no `total_tax` states the two taxes on their own lines: the template cannot add formatted amounts. #}
+                {% if total_tax is defined or not has_postage %}
                 <tr>
                     <td class="table-3-1"><p>{{ 'Total tax amount'|trans({}, 'pdf', document_locale) }}</p></td>
-                    <td class="table-3-1 align-right"><p>{{ items_tax }}{% if has_postage %} + {{ postage_tax }}{% endif %}</p></td>
+                    <td class="table-3-1 align-right"><p>{{ total_tax|default(items_tax) }}</p></td>
                 </tr>
+                {% else %}
+                <tr>
+                    <td class="table-3-1"><p>{{ 'Sub-Total tax amount'|trans({}, 'pdf', document_locale) }}</p></td>
+                    <td class="table-3-1 align-right"><p>{{ items_tax }}</p></td>
+                </tr>
+                <tr>
+                    <td class="table-3-1"><p>{{ 'Postage tax amount'|trans({}, 'pdf', document_locale) }}</p></td>
+                    <td class="table-3-1 align-right"><p>{{ postage_tax }}</p></td>
+                </tr>
+                {% endif %}
                 {% if has_discount %}
                 <tr>
                     <td class="table-3-1"><p>{{ 'Discount with tax'|trans({}, 'pdf', document_locale) }}</p></td>
