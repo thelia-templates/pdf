@@ -32,6 +32,6 @@ return [
     'delivery.imprint' => 'delivery.imprint',
     'invoice.imprint' => 'invoice.imprint',
     'page' => 'strona',
-    'product' => 'produkt',
+    'product' => 'Produkt',
     'Included in the bundle' => 'Wchodzi w skład zestawu',
 ];

@@ -31,6 +31,6 @@ return [
     'delivery.imprint' => 'jejak Pengiriman',
     'invoice.imprint' => 'jejak Faktur',
     'page' => 'halaman',
-    'product' => 'produk',
+    'product' => 'Produk',
     'Included in the bundle' => 'Termasuk dalam paket',
 ];

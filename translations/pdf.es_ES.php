@@ -14,7 +14,7 @@ return [
     'APE code: ' => 'APE code: ',
     'Customer Number' => 'Número de cliente',
     'Customer VAT: ' => 'NIF-IVA del cliente: ',
-    'DELIVERY' => 'ENTREGA',
+    'DELIVERY' => 'ALBARÁN DE ENTREGA',
     'Delivery address' => 'Dirección de entrega',
     'Delivery module' => 'Módulo de entrega',
     'Discount' => 'Descuento',
@@ -46,7 +46,7 @@ return [
     'delivery.imprint' => 'delivery.imprint',
     'invoice.imprint' => 'invoice.Imprint',
     'page' => 'Página',
-    'product' => 'producto',
+    'product' => 'Producto',
     'Company registration number' => 'Número de registro mercantil',
     'Customer discount rate' => 'Tasa de descuento del cliente',
     'Customer' => 'Cliente',
@@ -81,4 +81,5 @@ return [
     'Paid by credit note %ref%' => 'Pagado con el abono %ref%',
     'Balance paid by %module%' => 'Saldo pagado con %module%',
     'Paid by %module%' => 'Pagado con %module%',
+    'Of which tax' => 'de los cuales IVA',
 ];

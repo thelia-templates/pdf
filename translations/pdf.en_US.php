@@ -17,7 +17,7 @@ return [
     'Customer Number' => 'Customer Number',
     'Customer VAT: ' => 'Customer VAT: ',
     'Customer discount rate' => 'Customer discount rate',
-    'DELIVERY' => 'DELIVERY',
+    'DELIVERY' => 'DELIVERY NOTE',
     'Delivery address' => 'Delivery address',
     'Delivery module' => 'Delivery module',
     'Discount tax' => 'Discount tax',
@@ -58,7 +58,7 @@ return [
     'VAT number' => 'VAT number',
     'VAT: ' => 'VAT: ',
     'page' => 'page',
-    'product' => 'product',
+    'product' => 'Product',
     'Customer' => 'Customer',
     'Instructions' => 'Instructions',
     'RETURN' => 'RETURN',
@@ -111,4 +111,5 @@ return [
     'Unit price without tax' => 'Unit price without tax',
     'Payment terms' => 'Payment terms',
     'Placed by' => 'Placed by',
+    'Of which tax' => 'Of which tax',
 ];

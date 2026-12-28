@@ -27,7 +27,9 @@
     .table-1 td { background: #f1f3f4; border:solid 1px #bcbdc0; }
     .table-1 h4 { font-size: 10px; margin: .2em 0; }
     .table-2 td { border:solid 1px #bcbdc0; }
+    .table-1 td, .table-2 td { padding: 2px 4px; }
     .table-2 p { margin: 0; }
+    .table-2 .align-right { white-space: nowrap; }
 
     .store-imprint p { font-size: 8px; color: #747475; margin: 0; line-height: 1.35; }
     .store-imprint .store-imprint-name { font-size: 9px; color: #58585a; }
@@ -137,11 +139,11 @@
     <tr>
         <td>
             <table>
+                {% set invoice_number = '' %}
+                {% if order.INVOICE_DATE %}
                 <tr>
                     <td><h3>{{ 'Invoice date'|trans({}, 'pdf', document_locale) }} : <span>{{ format_date(order.INVOICE_DATE, 'date') }}</span></h3></td>
                 </tr>
-                {% set invoice_number = '' %}
-                {% if order.INVOICE_DATE %}
                 {% set invoice_number = order.INVOICE_REF %}
                 {% if not invoice_number or (config('pdf_invoice_ref_from') and (order.INVOICE_DATE|date('Y-m-d')) < config('pdf_invoice_ref_from')) %}
                 {% set invoice_number = 'FA' ~ order.REF|slice(3) %}
@@ -221,13 +223,15 @@
 {{ hook('invoice.after-addresses', {order: order_id}) }}
 
 <table width="100%" cellspacing="0" cellpadding="0" style="padding-top: 5mm; padding-bottom: 8mm">
-    <col style="width: 46%; padding: 1mm;" />
+    <col style="width: 43%; padding: 1mm;" />
+    <col style="width: 11%; padding: 1mm;" />
+    <col style="width: 11%; padding: 1mm;" />
     <col style="width: 11%; padding: 1mm;" />
     <col style="width: 9%; padding: 1mm;" />
-    <col style="width: 11%; padding: 1mm;" />
-    <col style="width: 8%; padding: 1mm;" />
     <col style="width: 15%; padding: 1mm;" />
 
+    {# Printed again on top of every page the lines run over. #}
+    <thead>
     <tr class="table-1">
         <td><h4>{{ 'Product'|trans({}, 'pdf', document_locale) }}</h4></td>
         <td><h4 class="align-center">{{ 'Unit. price'|trans({}, 'pdf', document_locale) }}</h4></td>
@@ -236,6 +240,8 @@
         <td><h4 class="align-center">{{ 'Quantity'|trans({}, 'pdf', document_locale) }}</h4></td>
         <td style="background:#f6993c"><h4 style="color:white;" class="align-center">{{ 'Total without tax'|trans({}, 'pdf', document_locale) }}</h4></td>
     </tr>
+    </thead>
+    <tbody>
     {# A bundle is one priced line, followed by its components: they carry neither price nor tax and
        are matched to their bundle by `PARENT`, so each one is printed under its own bundle whatever
        the order of the line ids. A component whose `PARENT` is no bundle line of the order is printed
@@ -295,6 +301,7 @@
         {% endif %}
         {% endif %}
     {% endfor %}
+    </tbody>
 </table>
 
 {{ hook('invoice.after-products', {order: order_id}) }}
@@ -404,7 +411,7 @@
                 {% if order.DISCOUNT > 0 %}
                 <tr>
                     <td class="table-3-1"><p>{{ 'Discount with tax'|trans({}, 'pdf', document_locale) }}</p></td>
-                    <td class="table-3-1 align-right"><p>{{ format_money(order.DISCOUNT, currency) }}</p></td>
+                    <td class="table-3-1 align-right"><p>- {{ format_money(order.DISCOUNT, currency) }}</p></td>
                 </tr>
                 {% endif %}
                 <tr>
@@ -415,6 +422,14 @@
                         <h3 style="color:white;">{{ format_money(order.TOTAL_TAXED_AMOUNT, currency) }}</h3>
                     </td>
                 </tr>
+                {# The tax amount above is the one before the discount: this is the tax really due. #}
+                {% set taxDue = order.TOTAL_TAXED_AMOUNT - order.TOTAL_AMOUNT %}
+                {% if order.DISCOUNT > 0 and taxDue >= 0.005 %}
+                <tr>
+                    <td class="table-3-1"><p>{{ 'Of which tax'|trans({}, 'pdf', document_locale) }}</p></td>
+                    <td class="table-3-1 align-right"><p>{{ format_money(taxDue, currency) }}</p></td>
+                </tr>
+                {% endif %}
                 {% endif %}
 
                 {# The parts that paid the order (core `order_payment_part` loop): every instant means (a credit note, the customer credit, a gift card), then the balance its provider charged. Settlements, not discounts: the total above does not change. An order paid with one payment module has no part and prints the invoice it always printed. A credit note keeps its number, read from the CreditNote module while it is active. An order paid by credit note before the parts existed has no credit note part: the module still says what was used. #}
