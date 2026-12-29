@@ -35,6 +35,7 @@ return [
     'Invoice REF' => 'Factuurnummer',
     'Invoice address' => 'Factuuradres',
     'Invoice date' => 'Factuurdatum',
+    'Due date' => 'Vervaldatum',
     'Order REF' => 'Bestelnummer',
     'Notes:' => 'Opmerkingen:',
     'Payment module' => 'Betaalmethode',

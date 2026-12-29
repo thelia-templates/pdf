@@ -28,6 +28,7 @@ return [
     'Invoice REF' => 'Numéro de facture',
     'Invoice address' => 'Adresse de facturation',
     'Invoice date' => 'Date de facturation',
+    'Due date' => 'Date d\'échéance',
     'Message for the recipient' => 'Message pour le destinataire',
     'Notes:' => 'Notes :',
     'Payment module' => 'Module de paiement',
