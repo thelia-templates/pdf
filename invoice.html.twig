@@ -78,6 +78,11 @@
 {% endset %}
 {# An order that can no longer be read falls back to the language of the page. #}
 {% set document_locale = document_locale|trim ?: locale %}
+{# Module, country and title names are read in that language too, when the shop still has it. #}
+{% set document_lang = '' %}
+{% for language in loop('document-language.requested', 'lang', {locale: document_locale, active: '*', visible: '*'}) %}
+    {% set document_lang = language.ID %}
+{% endfor %}
 
 
 {# The reverse charge is a fact of the order, not of the shop, so it is read before the
@@ -142,7 +147,7 @@
                 {% set invoice_number = '' %}
                 {% if order.INVOICE_DATE %}
                 <tr>
-                    <td><h3>{{ 'Invoice date'|trans({}, 'pdf', document_locale) }} : <span>{{ format_date(order.INVOICE_DATE, 'date') }}</span></h3></td>
+                    <td><h3>{{ 'Invoice date'|trans({}, 'pdf', document_locale) }} : <span>{{ format_date(order.INVOICE_DATE, 'date', null, document_locale) }}</span></h3></td>
                 </tr>
                 {% if order.DUE_DATE %}
                 <tr>
@@ -185,7 +190,7 @@
                 {% set city = config('store_zipcode') ~ ' ' ~ config('store_city') %}
                 {% if city|trim %}<p>{{ city }}</p>{% endif %}
                 {% if config('store_country') %}
-                    {% for country in loop('address.country.title', 'country', {visible: '*', id: config('store_country')}) %}<p>{{ country.TITLE }}</p>{% endfor %}
+                    {% for country in loop('address.country.title', 'country', {visible: '*', id: config('store_country'), lang: document_lang}) %}<p>{{ country.TITLE }}</p>{% endfor %}
                 {% endif %}
                 {% include 'legal_identifiers.html.twig' with {layout: 'list', document_locale: document_locale, customer_vat_exempted: vat_exempted, customer_vat_number: vat_exempted_number, reverse_charge: reverse_charge} only %}
                 {% if config('store_phone') %}<p>{{ 'Phone: '|trans({}, 'pdf', document_locale) }}{{ config('store_phone') }}</p>{% endif %}
@@ -274,11 +279,11 @@
 
                 {{ hook('invoice.product-list', {order_product: product.ID, order: order_id}) }}
             </td>
-            <td><p class="align-right">{% if showUntaxed %}<strong>{{ format_money(product.REAL_PRICE, currency) }}</strong>{% else %}{{ format_money(product.REAL_PRICE, currency) }}{% endif %}</p></td>
-            <td><p class="align-right">{{ format_money(product.REAL_PRICE_TAX, currency) }}</p></td>
-            <td><p class="align-right">{{ format_money(product.REAL_TAXED_PRICE, currency) }}</p></td>
+            <td><p class="align-right">{% if showUntaxed %}<strong>{{ format_money(product.REAL_PRICE, currency, document_locale) }}</strong>{% else %}{{ format_money(product.REAL_PRICE, currency, document_locale) }}{% endif %}</p></td>
+            <td><p class="align-right">{{ format_money(product.REAL_PRICE_TAX, currency, document_locale) }}</p></td>
+            <td><p class="align-right">{{ format_money(product.REAL_TAXED_PRICE, currency, document_locale) }}</p></td>
             <td><p class="align-center">{{ product.QUANTITY|format_quantity(product.QUANTITY_DECIMALS, product.UNIT_CODE, document_locale) }}</p></td>
-            <td><p class="align-right">{% if showUntaxed %}<strong>{{ format_money(product.REAL_TOTAL_PRICE, currency) }}</strong>{% else %}{{ format_money(product.REAL_TOTAL_PRICE, currency) }}{% endif %}</p></td>
+            <td><p class="align-right">{% if showUntaxed %}<strong>{{ format_money(product.REAL_TOTAL_PRICE, currency, document_locale) }}</strong>{% else %}{{ format_money(product.REAL_TOTAL_PRICE, currency, document_locale) }}{% endif %}</p></td>
         </tr>
 
         {{ hook('invoice.order-product', {order: order_id, order_product: product.ID}) }}
@@ -319,14 +324,14 @@
 
             <h3>{{ 'Payment module'|trans({}, 'pdf', document_locale) }}</h3>
             <p>
-                <span>{% for module in loop('payment-module', 'module', {id: order.PAYMENT_MODULE}) %}{{ module.TITLE }}{% endfor %}</span>
+                <span>{% for module in loop('payment-module', 'module', {id: order.PAYMENT_MODULE, lang: document_lang}) %}{{ module.TITLE }}{% endfor %}</span>
             </p>
 
             {{ hook('invoice.after-payment-module', {order: order_id, module_id: order.PAYMENT_MODULE}) }}
 
             <h3>{{ 'Delivery module'|trans({}, 'pdf', document_locale) }}</h3>
             <p>
-                <span>{% for module in loop('delivery-module', 'module', {id: order.DELIVERY_MODULE}) %}{{ module.TITLE }}{% endfor %}</span>
+                <span>{% for module in loop('delivery-module', 'module', {id: order.DELIVERY_MODULE, lang: document_lang}) %}{{ module.TITLE }}{% endfor %}</span>
             </p>
 
             {{ hook('invoice.after-delivery-module', {order: order_id, module_id: order.DELIVERY_MODULE}) }}
@@ -351,11 +356,11 @@
                 {# Postage totals: without tax / tax rate / with tax #}
                 <tr>
                     <td class="table-3-1"><p>{{ 'Total without tax'|trans({}, 'pdf', document_locale) }}</p></td>
-                    <td class="table-3-1 align-right"><p>{{ format_money(untaxedCart, currency) }}</p></td>
+                    <td class="table-3-1 align-right"><p>{{ format_money(untaxedCart, currency, document_locale) }}</p></td>
                 </tr>
                 <tr>
                     <td class="table-3-1"><p>{{ 'Postage without tax'|trans({}, 'pdf', document_locale) }}</p></td>
-                    <td class="table-3-1 align-right"><p>{{ format_money(untaxedPostage, currency) }}</p></td>
+                    <td class="table-3-1 align-right"><p>{{ format_money(untaxedPostage, currency, document_locale) }}</p></td>
                 </tr>
                 <tr>
                     <td class="table-3-1"><p>{{ 'Tax rate'|trans({}, 'pdf', document_locale) }}</p></td>
@@ -363,11 +368,11 @@
                 </tr>
                 <tr>
                     <td class="table-3-1"><p>{{ 'Postage tax amount'|trans({}, 'pdf', document_locale) }}</p></td>
-                    <td class="table-3-1 align-right"><p>{{ format_money(postageTax, currency) }}</p></td>
+                    <td class="table-3-1 align-right"><p>{{ format_money(postageTax, currency, document_locale) }}</p></td>
                 </tr>
                 <tr>
                     <td class="table-3-1"><p>{{ 'Postage with tax'|trans({}, 'pdf', document_locale) }}</p></td>
-                    <td class="table-3-1 align-right"><p>{{ format_money(untaxedPostage + postageTax, currency) }}</p></td>
+                    <td class="table-3-1 align-right"><p>{{ format_money(untaxedPostage + postageTax, currency, document_locale) }}</p></td>
                 </tr>
 
                 {# Customer discount rate, already included in the product prices above #}
@@ -389,25 +394,25 @@
                 {% if hideTax|default(false) %}
                 <tr>
                     <td class="table-3-1"><p>{{ 'Total'|trans({}, 'pdf', document_locale) }}</p></td>
-                    <td class="table-3-1 align-right"><p>{{ format_money(order.TOTAL_TAXED_AMOUNT, currency) }}</p></td>
+                    <td class="table-3-1 align-right"><p>{{ format_money(order.TOTAL_TAXED_AMOUNT, currency, document_locale) }}</p></td>
                 </tr>
                 {% else %}
                 <tr>
                     <td class="table-3-1"><p>{% if showUntaxed %}<strong>{{ 'Total without tax'|trans({}, 'pdf', document_locale) }}</strong>{% else %}{{ 'Total without tax'|trans({}, 'pdf', document_locale) }}{% endif %}</p></td>
-                    <td class="table-3-1 align-right"><p>{% if showUntaxed %}<strong>{{ format_money(order.TOTAL_AMOUNT, currency) }}</strong>{% else %}{{ format_money(untaxedTotalWithUntaxedPostage, currency) }}{% endif %}</p></td>
+                    <td class="table-3-1 align-right"><p>{% if showUntaxed %}<strong>{{ format_money(order.TOTAL_AMOUNT, currency, document_locale) }}</strong>{% else %}{{ format_money(untaxedTotalWithUntaxedPostage, currency, document_locale) }}{% endif %}</p></td>
                 </tr>
                 <tr>
                     <td class="table-3-1"><p>{{ 'Total tax amount'|trans({}, 'pdf', document_locale) }}</p></td>
-                    <td class="table-3-1 align-right"><p>{{ format_money(order.TOTAL_ITEMS_TAX + postageTax, currency) }}</p></td>
+                    <td class="table-3-1 align-right"><p>{{ format_money(order.TOTAL_ITEMS_TAX + postageTax, currency, document_locale) }}</p></td>
                 </tr>
                 <tr>
                     <td class="table-3-1"><p>{{ 'Taxed total'|trans({}, 'pdf', document_locale) }}</p></td>
-                    <td class="table-3-1 align-right"><p>{{ format_money(order.TOTAL_TAXED_AMOUNT + order.DISCOUNT, currency) }}</p></td>
+                    <td class="table-3-1 align-right"><p>{{ format_money(order.TOTAL_TAXED_AMOUNT + order.DISCOUNT, currency, document_locale) }}</p></td>
                 </tr>
                 {% if order.DISCOUNT > 0 %}
                 <tr>
                     <td class="table-3-1"><p>{{ 'Discount with tax'|trans({}, 'pdf', document_locale) }}</p></td>
-                    <td class="table-3-1 align-right"><p>- {{ format_money(order.DISCOUNT, currency) }}</p></td>
+                    <td class="table-3-1 align-right"><p>- {{ format_money(order.DISCOUNT, currency, document_locale) }}</p></td>
                 </tr>
                 {% endif %}
                 <tr>
@@ -415,7 +420,7 @@
                         <h3 style="color:white;">{{ 'Total'|trans({}, 'pdf', document_locale) }}</h3>
                     </td>
                     <td class="table-3-1 align-right" style="background:#f6993c;">
-                        <h3 style="color:white;">{{ format_money(order.TOTAL_TAXED_AMOUNT, currency) }}</h3>
+                        <h3 style="color:white;">{{ format_money(order.TOTAL_TAXED_AMOUNT, currency, document_locale) }}</h3>
                     </td>
                 </tr>
                 {# The tax amount above is the one before the discount: this is the tax really due. #}
@@ -423,7 +428,7 @@
                 {% if order.DISCOUNT > 0 and taxDue >= 0.005 %}
                 <tr>
                     <td class="table-3-1"><p>{{ 'Of which tax'|trans({}, 'pdf', document_locale) }}</p></td>
-                    <td class="table-3-1 align-right"><p>{{ format_money(taxDue, currency) }}</p></td>
+                    <td class="table-3-1 align-right"><p>{{ format_money(taxDue, currency, document_locale) }}</p></td>
                 </tr>
                 {% endif %}
                 {% endif %}
@@ -437,15 +442,15 @@
                 {% for creditNoteUse in creditNoteUses %}
                 <tr>
                     <td class="table-3-1"><p>{{ 'Paid by credit note %ref%'|trans({'%ref%': creditNoteUse.REF}, 'pdf', document_locale) }}</p></td>
-                    <td class="table-3-1 align-right"><p>{{ format_money(creditNoteUse.AMOUNT, currency) }}</p></td>
+                    <td class="table-3-1 align-right"><p>{{ format_money(creditNoteUse.AMOUNT, currency, document_locale) }}</p></td>
                 </tr>
                 {% endfor %}
                 {# With parts, the balance is one of them. #}
                 {% set leftByCreditNotes = order.TOTAL_TAXED_AMOUNT - creditNoteUses|reduce((paid, creditNoteUse) => paid + creditNoteUse.AMOUNT, 0) %}
                 {% if creditNoteUses|length and not paymentParts|length and leftByCreditNotes >= 0.005 %}
                 <tr>
-                    <td class="table-3-1"><p>{% for module in loop('balance-payment-module', 'module', {id: order.PAYMENT_MODULE}) %}{{ 'Balance paid by %module%'|trans({'%module%': module.TITLE}, 'pdf', document_locale) }}{% endfor %}</p></td>
-                    <td class="table-3-1 align-right"><p>{{ format_money(leftByCreditNotes, currency) }}</p></td>
+                    <td class="table-3-1"><p>{% for module in loop('balance-payment-module', 'module', {id: order.PAYMENT_MODULE, lang: document_lang}) %}{{ 'Balance paid by %module%'|trans({'%module%': module.TITLE}, 'pdf', document_locale) }}{% endfor %}</p></td>
+                    <td class="table-3-1 align-right"><p>{{ format_money(leftByCreditNotes, currency, document_locale) }}</p></td>
                 </tr>
                 {% endif %}
                 {% endif %}
@@ -455,16 +460,16 @@
                 {% for creditNoteUse in loop('order-credit-notes', 'order-credit-note', {order: order_id}) %}
                 <tr>
                     <td class="table-3-1"><p>{{ 'Paid by credit note %ref%'|trans({'%ref%': creditNoteUse.REF}, 'pdf', document_locale) }}</p></td>
-                    <td class="table-3-1 align-right"><p>{{ format_money(creditNoteUse.AMOUNT, currency) }}</p></td>
+                    <td class="table-3-1 align-right"><p>{{ format_money(creditNoteUse.AMOUNT, currency, document_locale) }}</p></td>
                 </tr>
                 {% endfor %}
                 {% endif %}
                 {% elseif not part.IS_PRIMARY or paymentParts|length > 1 %}
-                {% set partModules = part.PAYMENT_MODULE_ID ? loop('payment-part-module', 'module', {id: part.PAYMENT_MODULE_ID}) : [] %}
+                {% set partModules = part.PAYMENT_MODULE_ID ? loop('payment-part-module', 'module', {id: part.PAYMENT_MODULE_ID, lang: document_lang}) : [] %}
                 {% set partModuleTitle = partModules|length ? (partModules|first).TITLE : part.PAYMENT_MODULE_DELETED_TITLE %}
                 <tr>
                     <td class="table-3-1"><p>{{ (part.IS_PRIMARY ? 'Balance paid by %module%' : 'Paid by %module%')|trans({'%module%': partModuleTitle}, 'pdf', document_locale) }}</p></td>
-                    <td class="table-3-1 align-right"><p>{{ format_money(part.AMOUNT, currency) }}</p></td>
+                    <td class="table-3-1 align-right"><p>{{ format_money(part.AMOUNT, currency, document_locale) }}</p></td>
                 </tr>
                 {% endif %}
                 {% endfor %}

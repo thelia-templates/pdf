@@ -79,6 +79,11 @@
 {% endset %}
 {# An order that can no longer be read falls back to the language of the page. #}
 {% set document_locale = document_locale|trim ?: locale %}
+{# Module, country and title names are read in that language too, when the shop still has it. #}
+{% set document_lang = '' %}
+{% for language in loop('document-language.requested', 'lang', {locale: document_locale, active: '*', visible: '*'}) %}
+    {% set document_lang = language.ID %}
+{% endfor %}
 
 
 {# The reverse charge is a fact of the order, not of the shop, so it is read before the
@@ -144,7 +149,7 @@
                     </tr>
                     {% if order.INVOICE_DATE %}
                     <tr>
-                        <td><h3>{{ 'Invoice date'|trans({}, 'pdf', document_locale) }} : <span>{{ format_date(order.INVOICE_DATE, 'date') }}</span></h3></td>
+                        <td><h3>{{ 'Invoice date'|trans({}, 'pdf', document_locale) }} : <span>{{ format_date(order.INVOICE_DATE, 'date', null, document_locale) }}</span></h3></td>
                     </tr>
                     {% endif %}
                     <tr>
@@ -187,7 +192,7 @@
                     {% set city = config('store_zipcode') ~ ' ' ~ config('store_city') %}
                     {% if city|trim %}<p>{{ city }}</p>{% endif %}
                     {% if config('store_country') %}
-                        {% for country in loop('address.country.title', 'country', {visible: '*', id: config('store_country')}) %}<p>{{ country.TITLE }}</p>{% endfor %}
+                        {% for country in loop('address.country.title', 'country', {visible: '*', id: config('store_country'), lang: document_lang}) %}<p>{{ country.TITLE }}</p>{% endfor %}
                     {% endif %}
                     {% for identifier in legal_identifiers %}<p>{{ identifier }}</p>{% endfor %}
                     {% if config('store_phone') %}<p>{{ 'Phone: '|trans({}, 'pdf', document_locale) }}{{ config('store_phone') }}</p>{% endif %}
@@ -322,7 +327,7 @@
             <td class="table-3-module" style="border-left:solid 3px #f6993c; padding-top: 2mm">
                 <h3>{{ 'Delivery module'|trans({}, 'pdf', document_locale) }}</h3>
                 <p>
-                    <span>{% for module in loop('delivery-module', 'module', {id: order.DELIVERY_MODULE}) %}{{ module.TITLE }}{% endfor %}</span>
+                    <span>{% for module in loop('delivery-module', 'module', {id: order.DELIVERY_MODULE, lang: document_lang}) %}{{ module.TITLE }}{% endfor %}</span>
                 </p>
 
                 {{ hook('delivery.after-delivery-module', {order: order_id, module_id: order.DELIVERY_MODULE}) }}
