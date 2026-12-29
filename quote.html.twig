@@ -169,12 +169,7 @@
     <col style="width: 60%; padding: 1mm;" />
     <col style="width: 40%; padding: 1mm;" />
     <tr>
-        <td>
-            {% if merchant_note %}
-            <h3>{{ 'Message from the shop'|trans({}, 'pdf', document_locale) }}</h3>
-            <p>{{ merchant_note|nl2br }}</p>
-            {% endif %}
-        </td>
+        <td style="width: 60%;"></td>
         <td>
             <table class="table-3">
                 <col style="width: 50%; padding: 0 1mm 1mm;">
@@ -222,5 +217,13 @@
         </td>
     </tr>
 </table>
+
+{# A block of its own and not a table cell: dompdf cannot break a row over two pages, and loses the end of a long message. #}
+{% if merchant_note %}
+<div class="document-note">
+    <h3>{{ 'Message from the shop'|trans({}, 'pdf', document_locale) }}</h3>
+    <p>{{ merchant_note|nl2br }}</p>
+</div>
+{% endif %}
 
 {{ hook('quote.after-summary', {quote_id: quote_id}) }}

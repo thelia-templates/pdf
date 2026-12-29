@@ -326,15 +326,6 @@
 
             {{ hook('invoice.after-delivery-module', {order: order_id, module_id: order.DELIVERY_MODULE}) }}
 
-            {# The notes the shop wrote for the customer (order history notes marked visible to the customer). Needs the `order_customer_notes` Twig function of Thelia core 3.5. #}
-            {% set customer_notes = order_customer_notes(order.ID) %}
-            {% if customer_notes %}
-            <h3>{{ 'Notes:'|trans({}, 'pdf', document_locale) }}</h3>
-            {% for note in customer_notes %}
-            <p>{{ note.comment|nl2br }}</p>
-            {% endfor %}
-            {% endif %}
-
         </td>
         <td>
             <table class="table-3">
@@ -476,6 +467,17 @@
         </td>
     </tr>
 </table>
+
+{# The notes the shop wrote for the customer (order history notes marked visible to the customer). Needs the `order_customer_notes` Twig function of Thelia core 3.5. A block of its own and not a table cell: dompdf cannot break a row over two pages, and loses the end of a long note. #}
+{% set customer_notes = order_customer_notes(order.ID) %}
+{% if customer_notes %}
+<div class="document-note">
+    <h3>{{ 'Notes:'|trans({}, 'pdf', document_locale) }}</h3>
+    {% for note in customer_notes %}
+    <p>{{ note.comment|nl2br }}</p>
+    {% endfor %}
+</div>
+{% endif %}
 
 {{ hook('invoice.after-summary', {order: order_id}) }}
 
