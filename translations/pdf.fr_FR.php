@@ -95,6 +95,8 @@ return [
     'Order date' => 'Date de commande',
     'Location' => 'Emplacement',
     'Nothing to pick: this order only holds virtual products.' => 'Rien à préparer : cette commande ne contient que des produits virtuels.',
+    'Part of this order has already been shipped: only what is left is listed.' => 'Une partie de cette commande est déjà expédiée : seul le reste est listé.',
+    'Everything of this order has already been shipped: nothing to pick.' => 'Toute cette commande est déjà expédiée : rien à préparer.',
     'Paid by %module%' => 'Réglé par %module%',
     'QUOTE' => 'DEVIS',
     'Quote REF' => 'Référence du devis',
