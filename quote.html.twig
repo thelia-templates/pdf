@@ -28,6 +28,8 @@
     .store-imprint .store-imprint-name { font-size: 9px; color: #58585a; }
 
     .product-title { font-size: 9px; }
+    /* An amount is one word: beside a long title dompdf would leave its currency on the next line. */
+    .amount, .table-3 .align-right { white-space: nowrap; }
 
     .table-instructions { border-left: solid 3px #f6993c; }
     .table-instructions p { font-size: 9px; }
@@ -160,9 +162,9 @@
             <p>{{ 'Ref'|trans({}, 'pdf', document_locale) }} {{ line.ref }}{% if line.sale_elements_ref != line.ref %} / {{ line.sale_elements_ref }}{% endif %}</p>
         </td>
         <td style="text-align:center;"><p>{{ line.quantity }}</p></td>
-        <td style="text-align:right;"><p>{{ line.catalog_price }}</p></td>
-        <td style="text-align:right;"><p><strong>{{ line.price }}</strong></p></td>
-        <td style="text-align:right;"><p>{{ line.total }}</p></td>
+        <td class="amount" style="text-align:right;"><p>{{ line.catalog_price }}</p></td>
+        <td class="amount" style="text-align:right;"><p><strong>{{ line.price }}</strong></p></td>
+        <td class="amount" style="text-align:right;"><p>{{ line.total }}</p></td>
     </tr>
     {% endfor %}
     </tbody>
