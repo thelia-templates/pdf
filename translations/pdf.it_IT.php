@@ -61,6 +61,7 @@ return [
     'Total refundable amount' => 'Totale rimborsabile',
     'Total tax amount' => 'Totale tasse',
     'Total without tax' => 'Totale senza tasse',
+    'Net total without tax' => 'Totale netto senza tasse',
     'VAT number' => 'Partita IVA',
     'page' => 'pagina',
     'product' => 'Prodotto',

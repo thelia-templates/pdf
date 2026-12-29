@@ -58,6 +58,7 @@ return [
     'Total refundable amount' => 'Totaal terug te betalen bedrag',
     'Total tax amount' => 'Totaal btw-bedrag',
     'Total without tax' => 'Totaal excl. btw',
+    'Net total without tax' => 'Netto totaal excl. btw',
     'Total' => 'Totaal',
     'Unit taxed price' => 'Stukprijs incl. btw',
     'Unit. price' => 'Stukprijs',

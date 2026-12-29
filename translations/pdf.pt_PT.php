@@ -26,6 +26,7 @@ return [
     'SIRET: ' => 'SIRET: ',
     'Total with tax' => 'Total (com IVA)',
     'Total without tax' => 'Total (sem IVA)',
+    'Net total without tax' => 'Total líquido sem impostos',
     'VAT not applicable, article 293 B of the French tax code' => 'VAT not applicable, article 293 B of the French tax code',
     'VAT: ' => 'VAT: ',
     'page' => 'página',

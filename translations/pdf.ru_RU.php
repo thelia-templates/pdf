@@ -40,6 +40,7 @@ return [
     'Total' => 'Итого',
     'Total with tax' => 'Итого с налогом',
     'Total without tax' => 'Итого без налога',
+    'Net total without tax' => 'Итого без налога с учётом скидки',
     'Unit taxed price' => 'Цена с налогом ед.',
     'Unit. price' => 'Цена ед.',
     'VAT not applicable, article 293 B of the French tax code' => 'VAT not applicable, article 293 B of the French tax code',

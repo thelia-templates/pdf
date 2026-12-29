@@ -40,6 +40,7 @@ return [
     'Total' => 'Total',
     'Total with tax' => 'Total IVA inc.',
     'Total without tax' => 'Total sin impuestos',
+    'Net total without tax' => 'Total neto sin impuestos',
     'Unit taxed price' => 'Precio unitario IVA incluido',
     'Unit. price' => 'Precio unitario',
     'VAT not applicable, article 293 B of the French tax code' => 'VAT not applicable, article 293 B of the French tax code',

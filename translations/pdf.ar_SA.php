@@ -29,6 +29,7 @@ return [
     'Total' => 'الإجمالي',
     'Total with tax' => 'الإجمالي مع الضريبة',
     'Total without tax' => 'المجموع بدون ضريبة',
+    'Net total without tax' => 'صافي الإجمالي بدون ضريبة',
     'VAT not applicable, article 293 B of the French tax code' => 'VAT not applicable, article 293 B of the French tax code',
     'VAT: ' => 'VAT: ',
     'page' => 'الصفحة',
