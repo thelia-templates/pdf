@@ -257,6 +257,7 @@
        the order of the line ids. A component whose `PARENT` is no bundle line of the order is printed
        flat like a classic line. #}
     {% set order_lines = loop('order-products', 'order_product', {order: order.ID}) %}
+    {% set line_tax_rates = hideTax|default(false) ? {} : order_line_tax_rates(order_id) %}
     {% set bundle_ids = order_lines|filter(line => (line.LINE_TYPE|default('')) == 'bundle')|map(line => line.ID) %}
     {% set bundle_components = order_lines|filter(line => (line.LINE_TYPE|default('')) == 'bundle_component' and line.PARENT in bundle_ids) %}
     {% for product in order_lines %}
@@ -280,7 +281,8 @@
                 {{ hook('invoice.product-list', {order_product: product.ID, order: order_id}) }}
             </td>
             <td><p class="align-right">{% if showUntaxed %}<strong>{{ format_money(product.REAL_PRICE, currency, document_locale) }}</strong>{% else %}{{ format_money(product.REAL_PRICE, currency, document_locale) }}{% endif %}</p></td>
-            <td><p class="align-right">{{ format_money(product.REAL_PRICE_TAX, currency, document_locale) }}</p></td>
+            <td><p class="align-right">{{ format_money(product.REAL_PRICE_TAX, currency, document_locale) }}{% if line_tax_rates[product.ID] is defined %}<br>
+                <span>{{ line_tax_rates[product.ID]|format_number({max_fraction_digit: 2}, 'decimal', 'default', document_locale) }} %</span>{% endif %}</p></td>
             <td><p class="align-right">{{ format_money(product.REAL_TAXED_PRICE, currency, document_locale) }}</p></td>
             <td><p class="align-center">{{ product.QUANTITY|format_quantity(product.QUANTITY_DECIMALS, product.UNIT_CODE, document_locale) }}</p></td>
             <td><p class="align-right">{% if showUntaxed %}<strong>{{ format_money(product.REAL_TOTAL_PRICE, currency, document_locale) }}</strong>{% else %}{{ format_money(product.REAL_TOTAL_PRICE, currency, document_locale) }}{% endif %}</p></td>
