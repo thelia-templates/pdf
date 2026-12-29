@@ -86,6 +86,11 @@
     {%- endif -%}
 {% endset %}
 {% set document_locale = requested_locale ?: (order_locale|trim ?: locale) %}
+{# Module, country and title names are read in that language too, when the shop still has it. #}
+{% set document_lang = '' %}
+{% for language in loop('document-language.requested', 'lang', {locale: document_locale, active: '*', visible: '*'}) %}
+    {% set document_lang = language.ID %}
+{% endfor %}
 {# The loops of the module translate the type of the credit note in the language of the
    session: the module hands over the title in the language of the document when it can. #}
 {% set requested_type_title = credit_note_type_title is defined ? (credit_note_type_title ?? '')|trim : '' %}
@@ -207,7 +212,7 @@
                 {% set city = config('store_zipcode') ~ ' ' ~ config('store_city') %}
                 {% if city|trim %}<p>{{ city }}</p>{% endif %}
                 {% if config('store_country') %}
-                    {% for country in loop('credit-note.store-country', 'country', {visible: '*', id: config('store_country')}) %}<p>{{ country.TITLE }}</p>{% endfor %}
+                    {% for country in loop('credit-note.store-country', 'country', {visible: '*', id: config('store_country'), lang: document_lang}) %}<p>{{ country.TITLE }}</p>{% endfor %}
                 {% endif %}
                 {% for identifier in legal_identifiers %}<p>{{ identifier }}</p>{% endfor %}
                 {% if config('store_phone') %}<p>{{ 'Phone: '|trans({}, 'pdf', document_locale) }}{{ config('store_phone') }}</p>{% endif %}
@@ -233,12 +238,12 @@
                 {% for address in loop('credit-note.address', 'credit-note-address', {id: note.INVOICE_ADDRESS_ID}) %}
                     {% set address_printed = true %}
                     {% if address.COMPANY %}<p>{{ address.COMPANY }}</p>{% endif %}
-                    <p>{% if address.TITLE %}{% for title in loop('credit-note.address-title', 'title', {id: address.TITLE}) %}{{ title.SHORT }} {% endfor %}{% endif %}{{ address.FIRSTNAME }} {{ address.LASTNAME }}</p>
+                    <p>{% if address.TITLE %}{% for title in loop('credit-note.address-title', 'title', {id: address.TITLE, lang: document_lang}) %}{{ title.SHORT }} {% endfor %}{% endif %}{{ address.FIRSTNAME }} {{ address.LASTNAME }}</p>
                     {% for line in [address.ADDRESS1, address.ADDRESS2, address.ADDRESS3] %}
                         {% if line|trim %}<p>{{ line }}</p>{% endif %}
                     {% endfor %}
                     <p>{{ address.ZIPCODE }} {{ address.CITY }}</p>
-                    {% if address.COUNTRY %}{% for country in loop('credit-note.address-country', 'country', {id: address.COUNTRY, visible: '*'}) %}<p>{{ country.TITLE }}</p>{% endfor %}{% endif %}
+                    {% if address.COUNTRY %}{% for country in loop('credit-note.address-country', 'country', {id: address.COUNTRY, visible: '*', lang: document_lang}) %}<p>{{ country.TITLE }}</p>{% endfor %}{% endif %}
                 {% endfor %}
             {% endif %}
             {% if not address_printed and note.ORDER_ID %}
@@ -305,11 +310,11 @@
 
                 {{ hook('credit-note.detail', {credit_note: credit_note_id, credit_note_detail: detail.ID, order_product: detail.ORDER_PRODUCT_ID}) }}
             </td>
-            <td><p class="align-right">{{ format_money(detail.PRICE, currency) }}</p></td>
+            <td><p class="align-right">{{ format_money(detail.PRICE, currency, document_locale) }}</p></td>
             <td><p class="align-right">{{ tax_rate }} %</p></td>
-            <td><p class="align-right">{{ format_money(detail.PRICE_WITH_TAX, currency) }}</p></td>
+            <td><p class="align-right">{{ format_money(detail.PRICE_WITH_TAX, currency, document_locale) }}</p></td>
             <td><p class="align-center">{{ detail.QUANTITY|format_quantity(detail.QUANTITY_DECIMALS|default(0), detail.UNIT_CODE|default(null), document_locale) }}</p></td>
-            <td><p class="align-right">{{ format_money(detail.PRICE_WITH_TAX * detail.QUANTITY, currency) }}</p></td>
+            <td><p class="align-right">{{ format_money(detail.PRICE_WITH_TAX * detail.QUANTITY, currency, document_locale) }}</p></td>
         </tr>
 
         {{ hook('credit-note.after-detail', {credit_note: credit_note_id, credit_note_detail: detail.ID}) }}
@@ -334,7 +339,7 @@
                 {# Without tax, the bold total is the one stored on the credit note (discount taken off), not the sum of the lines. #}
                 <tr>
                     <td class="table-3-1"><p>{% if showUntaxed %}<strong>{{ 'Total without tax'|trans({}, 'pdf', document_locale) }}</strong>{% else %}{{ 'Total without tax'|trans({}, 'pdf', document_locale) }}{% endif %}</p></td>
-                    <td class="table-3-1 align-right"><p>{% if showUntaxed %}<strong>{{ format_money(note.TOTAL_PRICE, currency) }}</strong>{% else %}{{ format_money(lines_total_without_tax, currency) }}{% endif %}</p></td>
+                    <td class="table-3-1 align-right"><p>{% if showUntaxed %}<strong>{{ format_money(note.TOTAL_PRICE, currency, document_locale) }}</strong>{% else %}{{ format_money(lines_total_without_tax, currency, document_locale) }}{% endif %}</p></td>
                 </tr>
 
                 {# Discount rate of the customer group at the time of the order, already included in the line prices #}
@@ -347,19 +352,19 @@
                 {# One row per tax rate met on the lines, the base and the amount of the rate. #}
                 {% for tax_row in tax_rows|sort((a, b) => a.rate <=> b.rate) %}
                 <tr>
-                    <td class="table-3-1"><p>{{ 'Tax %rate%'|trans({'%rate%': tax_row.rate ~ ' %'}, 'pdf', document_locale) }} <span>({{ format_money(tax_row.base, currency) }})</span></p></td>
-                    <td class="table-3-1 align-right"><p>{{ format_money(tax_row.amount, currency) }}</p></td>
+                    <td class="table-3-1"><p>{{ 'Tax %rate%'|trans({'%rate%': tax_row.rate ~ ' %'}, 'pdf', document_locale) }} <span>({{ format_money(tax_row.base, currency, document_locale) }})</span></p></td>
+                    <td class="table-3-1 align-right"><p>{{ format_money(tax_row.amount, currency, document_locale) }}</p></td>
                 </tr>
                 {% endfor %}
 
                 {% if note.DISCOUNT_WITH_TAX > 0 %}
                 <tr>
                     <td class="table-3-1"><p>{{ 'Discount without tax'|trans({}, 'pdf', document_locale) }}</p></td>
-                    <td class="table-3-1 align-right"><p>- {{ format_money(note.DISCOUNT_WITHOUT_TAX, currency) }}</p></td>
+                    <td class="table-3-1 align-right"><p>- {{ format_money(note.DISCOUNT_WITHOUT_TAX, currency, document_locale) }}</p></td>
                 </tr>
                 <tr>
                     <td class="table-3-1"><p>{{ 'Discount with tax'|trans({}, 'pdf', document_locale) }}</p></td>
-                    <td class="table-3-1 align-right"><p>- {{ format_money(note.DISCOUNT_WITH_TAX, currency) }}</p></td>
+                    <td class="table-3-1 align-right"><p>- {{ format_money(note.DISCOUNT_WITH_TAX, currency, document_locale) }}</p></td>
                 </tr>
                 {% endif %}
 
@@ -367,14 +372,14 @@
                    the merchant accepted, discount included. #}
                 <tr>
                     <td class="table-3-1"><p>{{ 'Total tax amount'|trans({}, 'pdf', document_locale) }}</p></td>
-                    <td class="table-3-1 align-right"><p>{{ format_money(note.TOTAL_PRICE_WITH_TAX - note.TOTAL_PRICE, currency) }}</p></td>
+                    <td class="table-3-1 align-right"><p>{{ format_money(note.TOTAL_PRICE_WITH_TAX - note.TOTAL_PRICE, currency, document_locale) }}</p></td>
                 </tr>
                 <tr>
                     <td class="table-3-1" style="background:#f6993c;">
                         <h3 style="color:white;">{{ 'Total with tax'|trans({}, 'pdf', document_locale) }}</h3>
                     </td>
                     <td class="table-3-1 align-right" style="background:#f6993c;">
-                        <h3 style="color:white;">{{ format_money(note.TOTAL_PRICE_WITH_TAX, currency) }}</h3>
+                        <h3 style="color:white;">{{ format_money(note.TOTAL_PRICE_WITH_TAX, currency, document_locale) }}</h3>
                     </td>
                 </tr>
             </table>
