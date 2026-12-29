@@ -47,6 +47,7 @@ return [
     'Total' => 'Total',
     'Total with tax' => 'Total TTC',
     'Total without tax' => 'Total HT',
+    'Net total without tax' => 'Total HT net',
     'Total tax amount' => 'Total Taxes',
     'Sub-Total without tax' => 'Sous-Total HT',
     'Sub-Total tax amount' => 'Sous-Total Taxes',

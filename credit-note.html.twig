@@ -338,10 +338,11 @@
                 <col style="width: 50%; padding: 0 1mm 1mm;">
                 <col style="width: 50%; padding: 0 1mm 1mm;">
 
-                {# Without tax, the bold total is the one stored on the credit note (discount taken off), not the sum of the lines. #}
+                {# The lines, before the discount. What is left of them once it is taken off has its own line below. Without discount and without tax, the bold total is the one stored on the credit note, not the sum of the lines. #}
+                {% set boldUntaxedTotal = showUntaxed and note.DISCOUNT_WITH_TAX <= 0 %}
                 <tr>
-                    <td class="table-3-1"><p>{% if showUntaxed %}<strong>{{ 'Total without tax'|trans({}, 'pdf', document_locale) }}</strong>{% else %}{{ 'Total without tax'|trans({}, 'pdf', document_locale) }}{% endif %}</p></td>
-                    <td class="table-3-1 align-right"><p>{% if showUntaxed %}<strong>{{ format_money(note.TOTAL_PRICE, currency, document_locale) }}</strong>{% else %}{{ format_money(lines_total_without_tax, currency, document_locale) }}{% endif %}</p></td>
+                    <td class="table-3-1"><p>{% if boldUntaxedTotal %}<strong>{{ 'Total without tax'|trans({}, 'pdf', document_locale) }}</strong>{% else %}{{ 'Total without tax'|trans({}, 'pdf', document_locale) }}{% endif %}</p></td>
+                    <td class="table-3-1 align-right"><p>{% if boldUntaxedTotal %}<strong>{{ format_money(note.TOTAL_PRICE, currency, document_locale) }}</strong>{% else %}{{ format_money(lines_total_without_tax, currency, document_locale) }}{% endif %}</p></td>
                 </tr>
 
                 {# Discount rate of the customer group at the time of the order, already included in the line prices #}
@@ -367,6 +368,10 @@
                 <tr>
                     <td class="table-3-1"><p>{{ 'Discount with tax'|trans({}, 'pdf', document_locale) }}</p></td>
                     <td class="table-3-1 align-right"><p>- {{ format_money(note.DISCOUNT_WITH_TAX, currency, document_locale) }}</p></td>
+                </tr>
+                <tr>
+                    <td class="table-3-1"><p><strong>{{ 'Net total without tax'|trans({}, 'pdf', document_locale) }}</strong></p></td>
+                    <td class="table-3-1 align-right"><p><strong>{{ format_money(note.TOTAL_PRICE, currency, document_locale) }}</strong></p></td>
                 </tr>
                 {% endif %}
 

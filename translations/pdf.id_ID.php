@@ -26,6 +26,7 @@ return [
     'SIRET: ' => 'SIRET: ',
     'Total with tax' => 'Total termasuk pajak',
     'Total without tax' => 'Total tanpa pajak',
+    'Net total without tax' => 'Total bersih tanpa pajak',
     'VAT not applicable, article 293 B of the French tax code' => 'VAT not applicable, article 293 B of the French tax code',
     'VAT: ' => 'VAT: ',
     'delivery.imprint' => 'jejak Pengiriman',
