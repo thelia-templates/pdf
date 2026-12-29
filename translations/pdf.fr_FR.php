@@ -48,6 +48,7 @@ return [
     'Total with tax' => 'Total TTC',
     'Total without tax' => 'Total HT',
     'Net total without tax' => 'Total HT net',
+    'Of which fixed taxes' => 'dont taxes à montant fixe',
     'Total tax amount' => 'Total Taxes',
     'Sub-Total without tax' => 'Sous-Total HT',
     'Sub-Total tax amount' => 'Sous-Total Taxes',

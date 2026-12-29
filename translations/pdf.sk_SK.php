@@ -32,6 +32,7 @@ return [
     'Total with tax' => 'Celkom vrátane dane',
     'Total without tax' => 'Celkom bez dane',
     'Net total without tax' => 'Čistý súčet bez DPH',
+    'Of which fixed taxes' => 'z toho pevné dane',
     'Unit taxed price' => 'Jednotková cena s daňou',
     'Unit. price' => 'Jednotková cena',
     'VAT not applicable, article 293 B of the French tax code' => 'VAT not applicable, article 293 B of the French tax code',

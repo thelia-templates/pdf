@@ -41,6 +41,7 @@ return [
     'Total with tax' => 'Genel Toplam [Kdv dahil]',
     'Total without tax' => 'Kdv toplam',
     'Net total without tax' => 'İndirim sonrası vergisiz toplam',
+    'Of which fixed taxes' => 'bunun sabit vergileri',
     'Unit taxed price' => 'Birim kdv  fiyatı',
     'Unit. price' => 'Birim Fiyatı',
     'VAT not applicable, article 293 B of the French tax code' => 'VAT not applicable, article 293 B of the French tax code',

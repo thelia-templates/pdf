@@ -362,6 +362,16 @@
                     <td class="table-3-1"><p>{{ 'Postage without tax'|trans({}, 'pdf', document_locale) }}</p></td>
                     <td class="table-3-1 align-right"><p>{{ format_money(untaxedPostage, currency, document_locale) }}</p></td>
                 </tr>
+                {# A postage split over several rates has no rate of its own: each share says its rate and what it taxed. #}
+                {% set postageShares = order_split_postage_taxes(order_id) %}
+                {% if postageShares %}
+                {% for share in postageShares %}
+                <tr>
+                    <td class="table-3-1"><p>{{ 'Postage tax amount'|trans({}, 'pdf', document_locale) }} {{ share.rate|format_number({max_fraction_digit: 2}, 'decimal', 'default', document_locale) }} % <span>({{ format_money(share.base, currency, document_locale) }})</span></p></td>
+                    <td class="table-3-1 align-right"><p>{{ format_money(share.tax, currency, document_locale) }}</p></td>
+                </tr>
+                {% endfor %}
+                {% else %}
                 <tr>
                     <td class="table-3-1"><p>{{ 'Tax rate'|trans({}, 'pdf', document_locale) }}</p></td>
                     <td class="table-3-1 align-right"><p>{{ postageRate }} %</p></td>
@@ -370,6 +380,7 @@
                     <td class="table-3-1"><p>{{ 'Postage tax amount'|trans({}, 'pdf', document_locale) }}</p></td>
                     <td class="table-3-1 align-right"><p>{{ format_money(postageTax, currency, document_locale) }}</p></td>
                 </tr>
+                {% endif %}
                 <tr>
                     <td class="table-3-1"><p>{{ 'Postage with tax'|trans({}, 'pdf', document_locale) }}</p></td>
                     <td class="table-3-1 align-right"><p>{{ format_money(untaxedPostage + postageTax, currency, document_locale) }}</p></td>
@@ -484,6 +495,41 @@
         </td>
     </tr>
 </table>
+
+{# The base and the tax of each rate, postage and discount included: what an invoice has to state. #}
+{% set taxBreakdown = hideTax|default(false) ? [] : order_tax_breakdown(order_id) %}
+{% if taxBreakdown %}
+<table class="table-2" width="100%" cellspacing="0" cellpadding="0" style="padding-bottom: 8mm">
+    <col style="width: 60%;" />
+    <col style="width: 20%;" />
+    <col style="width: 20%;" />
+    <thead>
+    <tr>
+        <td><p><strong>{{ 'Tax rate'|trans({}, 'pdf', document_locale) }}</strong></p></td>
+        <td class="align-right"><p><strong>{{ 'Total without tax'|trans({}, 'pdf', document_locale) }}</strong></p></td>
+        <td class="align-right"><p><strong>{{ 'Tax'|trans({}, 'pdf', document_locale) }}</strong></p></td>
+    </tr>
+    </thead>
+    <tbody>
+    {% for row in taxBreakdown %}
+    <tr>
+        <td><p>{{ row.rate|format_number({max_fraction_digit: 2}, 'decimal', 'default', document_locale) }} %</p></td>
+        <td class="align-right"><p>{{ format_money(row.base, currency, document_locale) }}</p></td>
+        <td class="align-right"><p>{{ format_money(row.tax, currency, document_locale) }}</p></td>
+    </tr>
+    {% endfor %}
+    {# A tax of a fixed amount (an eco-contribution) is part of the base, and counted with the taxes in the totals above. #}
+    {% set fixedTaxes = order_fixed_taxes_in_base(order_id) %}
+    {% if fixedTaxes > 0 %}
+    <tr>
+        <td><p>{{ 'Of which fixed taxes'|trans({}, 'pdf', document_locale) }}</p></td>
+        <td class="align-right"><p>{{ format_money(fixedTaxes, currency, document_locale) }}</p></td>
+        <td></td>
+    </tr>
+    {% endif %}
+    </tbody>
+</table>
+{% endif %}
 
 {# The notes the shop wrote for the customer (order history notes marked visible to the customer). Needs the `order_customer_notes` Twig function of Thelia core 3.5. A block of its own and not a table cell: dompdf cannot break a row over two pages, and loses the end of a long note. #}
 {% set customer_notes = order_customer_notes(order.ID) %}

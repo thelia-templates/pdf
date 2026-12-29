@@ -41,6 +41,7 @@ return [
     'Total with tax' => 'Gesamtpreis inkl. Steuern',
     'Total without tax' => 'Gesamtpreis exkl. Steuern',
     'Net total without tax' => 'Gesamtpreis exkl. Steuern nach Rabatt',
+    'Of which fixed taxes' => 'davon Festbetragssteuern',
     'Unit taxed price' => 'Besteuert Einzelpreis',
     'Unit. price' => 'Einzelpreis',
     'VAT not applicable, article 293 B of the French tax code' => 'VAT not applicable, article 293 B of the French tax code',

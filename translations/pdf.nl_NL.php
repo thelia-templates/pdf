@@ -59,6 +59,7 @@ return [
     'Total tax amount' => 'Totaal btw-bedrag',
     'Total without tax' => 'Totaal excl. btw',
     'Net total without tax' => 'Netto totaal excl. btw',
+    'Of which fixed taxes' => 'waarvan vaste heffingen',
     'Total' => 'Totaal',
     'Unit taxed price' => 'Stukprijs incl. btw',
     'Unit. price' => 'Stukprijs',

@@ -28,6 +28,7 @@ return [
     'Total with tax' => 'Suma brutto',
     'Total without tax' => 'Suma netto',
     'Net total without tax' => 'Razem netto po rabacie',
+    'Of which fixed taxes' => 'w tym opłaty stałe',
     'VAT not applicable, article 293 B of the French tax code' => 'VAT not applicable, article 293 B of the French tax code',
     'VAT: ' => 'VAT: ',
     'delivery.imprint' => 'delivery.imprint',

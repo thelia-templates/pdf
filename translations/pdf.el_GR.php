@@ -27,6 +27,7 @@ return [
     'Total with tax' => 'Σύνολο με ΦΠΑ',
     'Total without tax' => 'Σύνολο χωρίς ΦΠΑ',
     'Net total without tax' => 'Καθαρό σύνολο χωρίς φόρο',
+    'Of which fixed taxes' => 'εκ των οποίων σταθεροί φόροι',
     'VAT not applicable, article 293 B of the French tax code' => 'VAT not applicable, article 293 B of the French tax code',
     'VAT: ' => 'VAT: ',
     'page' => 'σελίδα',

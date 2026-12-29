@@ -31,6 +31,7 @@ return [
     'Total with tax' => 'Preço Final c/ impostos',
     'Total without tax' => 'Preço final s/ impostos',
     'Net total without tax' => 'Total líquido sem impostos',
+    'Of which fixed taxes' => 'dos quais taxas fixas',
     'VAT not applicable, article 293 B of the French tax code' => 'VAT not applicable, article 293 B of the French tax code',
     'VAT: ' => 'VAT: ',
     'delivery.imprint' => 'delivery.imprint',
