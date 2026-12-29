@@ -41,6 +41,7 @@ return [
     'Total with tax' => 'مجموع (با مالیات)',
     'Total without tax' => 'مجموع (بدون مالیات)',
     'Net total without tax' => 'جمع خالص بدون مالیات',
+    'Of which fixed taxes' => 'که از آن مالیات‌های ثابت',
     'Unit taxed price' => 'قیمت واحد مالیات خورده',
     'Unit. price' => 'قیمت واحد',
     'VAT not applicable, article 293 B of the French tax code' => 'VAT not applicable, article 293 B of the French tax code',

@@ -31,6 +31,7 @@ return [
     'Total with tax' => 'Celkem včetně daně',
     'Total without tax' => 'Celkem bez daně',
     'Net total without tax' => 'Čistý součet bez DPH',
+    'Of which fixed taxes' => 'z toho pevné daně',
     'VAT not applicable, article 293 B of the French tax code' => 'VAT not applicable, article 293 B of the French tax code',
     'VAT: ' => 'VAT: ',
     'delivery.imprint' => 'delivery.imprint',

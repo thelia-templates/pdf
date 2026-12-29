@@ -54,6 +54,7 @@ return [
     'Total with tax' => 'Total incl. tax',
     'Total without tax' => 'Total without tax',
     'Net total without tax' => 'Net total without tax',
+    'Of which fixed taxes' => 'Of which fixed taxes',
     'Unit taxed price' => 'Unit taxed price',
     'Unit. price' => 'Unit. price',
     'VAT not applicable, article 293 B of the French tax code' => 'VAT not applicable, article 293 B of the French tax code',

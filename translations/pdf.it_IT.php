@@ -62,6 +62,7 @@ return [
     'Total tax amount' => 'Totale tasse',
     'Total without tax' => 'Totale senza tasse',
     'Net total without tax' => 'Totale netto senza tasse',
+    'Of which fixed taxes' => 'di cui imposte fisse',
     'VAT number' => 'Partita IVA',
     'page' => 'pagina',
     'product' => 'Prodotto',
