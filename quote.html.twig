@@ -217,6 +217,12 @@
                     <td class="table-3-1" style="background:#f6993c;"><h3 style="color:white;">{{ 'Total'|trans({}, 'pdf', document_locale) }}</h3></td>
                     <td class="table-3-1 align-right" style="background:#f6993c;"><h3 style="color:white;">{{ total_taxed }}</h3></td>
                 </tr>
+                {% if has_discount and tax_due is defined %}
+                <tr>
+                    <td class="table-3-1"><p>{{ 'Of which tax'|trans({}, 'pdf', document_locale) }}</p></td>
+                    <td class="table-3-1 align-right"><p>{{ tax_due }}</p></td>
+                </tr>
+                {% endif %}
             </table>
             {% if reverse_charge %}
             <p>{{ 'Reverse charge: VAT due by the customer'|trans({}, 'pdf', document_locale) }}{% if customer_vat_number %} ({{ 'Customer VAT: '|trans({}, 'pdf', document_locale) }}{{ customer_vat_number }}){% endif %}</p>
