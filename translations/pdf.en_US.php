@@ -94,6 +94,8 @@ return [
     'Order date' => 'Order date',
     'Location' => 'Location',
     'Nothing to pick: this order only holds virtual products.' => 'Nothing to pick: this order only holds virtual products.',
+    'Part of this order has already been shipped: only what is left is listed.' => 'Part of this order has already been shipped: only what is left is listed.',
+    'Everything of this order has already been shipped: nothing to pick.' => 'Everything of this order has already been shipped: nothing to pick.',
     'Paid by %module%' => 'Paid by %module%',
     'QUOTE' => 'QUOTE',
     'Quote REF' => 'Quote REF',

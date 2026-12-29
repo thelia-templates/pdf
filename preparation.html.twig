@@ -28,6 +28,7 @@
     .barcode img { height: 12mm; }
     .barcode p { font-size: 9px; margin: 0; }
 
+    .partly-shipped { font-size: 10px; margin: 0 0 2mm; }
     .tick-box { width: 4mm; height: 4mm; border: solid 1px #58585a; margin: 0 auto; }
     /* A width of its own: dompdf narrows a percentage column as the others fill up, and the box loses its side. */
     td.tick-cell { width: 8mm; }
@@ -86,8 +87,12 @@
        not a thing to pick, its components are: they are printed under their bundle, matched on
        `PARENT`, and a bundle without any component to pick is not printed. A component whose
        `PARENT` is no bundle of the order is printed flat like a classic line. #}
-    {% set pickable_lines = loop('preparation.order-products', 'order_product', {order: order.ID})
+    {% set physical_lines = loop('preparation.order-products', 'order_product', {order: order.ID})
         |filter(line => not line.VIRTUAL and (line.LINE_TYPE|default('')) != 'service') %}
+    {# What already left in a parcel is not picked again: each line asks for what is left of it. #}
+    {% set shipped = shipped_quantities|default({}) %}
+    {% set pickable_lines = physical_lines|filter(line => line.QUANTITY - (shipped[line.ID]|default(0)) > 0.0001) %}
+    {% set partly_shipped = physical_lines|filter(line => (shipped[line.ID]|default(0)) > 0) is not empty %}
     {% set bundle_ids = pickable_lines|filter(line => (line.LINE_TYPE|default('')) == 'bundle')|map(line => line.ID) %}
     {% set bundle_components = pickable_lines|filter(line => (line.LINE_TYPE|default('')) == 'bundle_component' and line.PARENT in bundle_ids) %}
     {% set component_parent_ids = bundle_components|map(component => component.PARENT) %}
@@ -130,9 +135,12 @@
 
     {% if printed_lines is empty %}
     <div class="nothing-to-pick">
-        <p>{{ 'Nothing to pick: this order only holds virtual products.'|trans({}, 'pdf', document_locale) }}</p>
+        <p>{{ (partly_shipped ? 'Everything of this order has already been shipped: nothing to pick.' : 'Nothing to pick: this order only holds virtual products.')|trans({}, 'pdf', document_locale) }}</p>
     </div>
     {% else %}
+    {% if partly_shipped %}
+    <p class="partly-shipped">{{ 'Part of this order has already been shipped: only what is left is listed.'|trans({}, 'pdf', document_locale) }}</p>
+    {% endif %}
     <table class="table-products" style="padding-top: 5mm;">
         <col style="width: 6%; padding: 1.5mm;" />
         <col style="width: 20%; padding: 1.5mm;" />
@@ -182,7 +190,8 @@
             </td>
             {% if has_locations %}<td><p>{{ locations['line_' ~ product.ID] }}</p></td>{% endif %}
             <td style="text-align:center;">
-                {% if not is_bundle %}<p>{{ product.QUANTITY_DECIMALS > 0 ? product.QUANTITY|format_quantity(product.QUANTITY_DECIMALS, product.UNIT_CODE, document_locale) : product.QUANTITY }}</p>{% endif %}
+                {% set left = (product.QUANTITY - (shipped[product.ID]|default(0)))|round(6) %}
+                {% if not is_bundle %}<p>{{ product.QUANTITY_DECIMALS > 0 ? left|format_quantity(product.QUANTITY_DECIMALS, product.UNIT_CODE, document_locale) : left }}</p>{% endif %}
             </td>
         </tr>
 
@@ -203,7 +212,8 @@
             </td>
             {% if has_locations %}<td><p>{{ locations['line_' ~ component.ID] }}</p></td>{% endif %}
             <td style="text-align:center;">
-                <p>{{ component.QUANTITY_DECIMALS > 0 ? component.QUANTITY|format_quantity(component.QUANTITY_DECIMALS, component.UNIT_CODE, document_locale) : component.QUANTITY }}</p>
+                {% set left = (component.QUANTITY - (shipped[component.ID]|default(0)))|round(6) %}
+                <p>{{ component.QUANTITY_DECIMALS > 0 ? left|format_quantity(component.QUANTITY_DECIMALS, component.UNIT_CODE, document_locale) : left }}</p>
             </td>
         </tr>
             {% endfor %}
