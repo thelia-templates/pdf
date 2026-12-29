@@ -269,11 +269,10 @@
 
 {{ hook('credit-note.after-addresses', {credit_note: credit_note_id}) }}
 
-{# Every line carries its unit price without and with tax; the tax rate of the line is what
-   separates the two. The lines are gathered by rate for the summary: `tax_rows` is declared
-   before the loop so that the merges done inside it survive the loop. #}
-{% set tax_rows = {} %}
-{% set lines_total_without_tax = 0 %}
+{# The amounts of the credit note as the sales journal books them, given by Thelia core 3.5: the rate and the
+   total of each line, the totals, and the base and the tax of each rate once the discount is taken off. They
+   add up to the cent, whichever way the order rounded its lines. #}
+{% set amounts = credit_note_amounts(credit_note_id) %}
 
 <table width="100%" cellspacing="0" cellpadding="0" style="padding-top: 5mm; padding-bottom: 8mm">
     <col style="width: 46%; padding: 1mm;" />
@@ -295,23 +294,8 @@
     </tr>
     </thead>
     <tbody>
-    {% set order_rates = note.ORDER_ID ? order_tax_breakdown(note.ORDER_ID)|map(row => row.rate) : [] %}
     {% for detail in loop('credit-note.details', 'credit-note-detail', {credit_note_id: credit_note_id}) %}
         {% if detail.ORDER_PRODUCT_ID %}{% set hasOrderLines = true %}{% endif %}
-        {% set unit_tax = detail.PRICE_WITH_TAX - detail.PRICE %}
-        {# A fee the merchant deducts is a negative line: its rate is the same ratio, read on the
-           signed prices. Only a line without price has no rate. #}
-        {% set computed_rate = detail.PRICE != 0 ? (unit_tax / detail.PRICE * 100)|round(2) : 0 %}
-        {# The amounts are rounded to the cent, so their ratio drifts from the rate (0.28 on 5.00 makes 5.6 % for 5.5 %): the rate of the order that gives the tax back is the one that taxed the line. #}
-        {% set tax_rate = order_rates|filter(rate => detail.PRICE != 0 and ((detail.PRICE * rate / 100)|round(2) - unit_tax|round(2))|abs < 0.005)|sort((first_rate, second_rate) => (first_rate - computed_rate)|abs <=> (second_rate - computed_rate)|abs)|first|default(computed_rate) %}
-        {% set rate_key = 'rate-' ~ tax_rate %}
-        {% set tax_row = tax_rows[rate_key]|default({rate: tax_rate, base: 0, amount: 0}) %}
-        {% set tax_rows = tax_rows|merge({(rate_key): {
-            rate: tax_rate,
-            base: tax_row.base + detail.PRICE * detail.QUANTITY,
-            amount: tax_row.amount + unit_tax * detail.QUANTITY,
-        }}) %}
-        {% set lines_total_without_tax = lines_total_without_tax + detail.PRICE * detail.QUANTITY %}
         <tr class="table-2">
             <td>
                 <p class="product-title">{{ detail.TITLE }}</p>
@@ -325,10 +309,10 @@
                 {{ hook('credit-note.detail', {credit_note: credit_note_id, credit_note_detail: detail.ID, order_product: detail.ORDER_PRODUCT_ID}) }}
             </td>
             <td><p class="align-right">{{ format_money(detail.PRICE, currency, document_locale) }}</p></td>
-            <td><p class="align-right">{{ tax_rate }} %</p></td>
+            <td><p class="align-right">{{ amounts.lines[detail.ID].rate|format_number({max_fraction_digit: 2}, 'decimal', 'default', document_locale) }} %</p></td>
             <td><p class="align-right">{{ format_money(detail.PRICE_WITH_TAX, currency, document_locale) }}</p></td>
             <td><p class="align-center">{{ detail.QUANTITY|format_quantity(detail.QUANTITY_DECIMALS|default(0), detail.UNIT_CODE|default(null), document_locale) }}</p></td>
-            <td><p class="align-right">{{ format_money(detail.PRICE_WITH_TAX * detail.QUANTITY, currency, document_locale) }}</p></td>
+            <td><p class="align-right">{{ format_money(amounts.lines[detail.ID].taxed, currency, document_locale) }}</p></td>
         </tr>
 
         {{ hook('credit-note.after-detail', {credit_note: credit_note_id, credit_note_detail: detail.ID}) }}
@@ -350,11 +334,11 @@
                 <col style="width: 50%; padding: 0 1mm 1mm;">
                 <col style="width: 50%; padding: 0 1mm 1mm;">
 
-                {# The lines, before the discount. What is left of them once it is taken off has its own line below. Without discount and without tax, the bold total is the one stored on the credit note, not the sum of the lines. #}
+                {# The lines, before the discount. What is left of them once it is taken off has its own line below. #}
                 {% set boldUntaxedTotal = showUntaxed and note.DISCOUNT_WITH_TAX <= 0 %}
                 <tr>
                     <td class="table-3-1"><p>{% if boldUntaxedTotal %}<strong>{{ 'Total without tax'|trans({}, 'pdf', document_locale) }}</strong>{% else %}{{ 'Total without tax'|trans({}, 'pdf', document_locale) }}{% endif %}</p></td>
-                    <td class="table-3-1 align-right"><p>{% if boldUntaxedTotal %}<strong>{{ format_money(note.TOTAL_PRICE, currency, document_locale) }}</strong>{% else %}{{ format_money(lines_total_without_tax, currency, document_locale) }}{% endif %}</p></td>
+                    <td class="table-3-1 align-right"><p>{% if boldUntaxedTotal %}<strong>{{ format_money(amounts.untaxed, currency, document_locale) }}</strong>{% else %}{{ format_money(amounts.gross, currency, document_locale) }}{% endif %}</p></td>
                 </tr>
 
                 {# Discount rate of the customer group at the time of the order, already included in the line prices #}
@@ -364,18 +348,15 @@
                 </tr>
                 {% endif %}
 
-                {# One row per tax rate met on the lines, the base and the amount of the rate. #}
-                {% for tax_row in tax_rows|sort((a, b) => a.rate <=> b.rate) %}
-                <tr>
-                    <td class="table-3-1"><p>{{ 'Tax %rate%'|trans({'%rate%': tax_row.rate ~ ' %'}, 'pdf', document_locale) }} <span>({{ format_money(tax_row.base, currency, document_locale) }})</span></p></td>
-                    <td class="table-3-1 align-right"><p>{{ format_money(tax_row.amount, currency, document_locale) }}</p></td>
-                </tr>
-                {% endfor %}
+                {# A credit note whose total without tax was not untaxed (CreditNote before 5.1.1) is printed again with the amounts it was issued with: its rates are those of the lines, before the discount. #}
+                {% if amounts.rates_before_discount %}
+                {{ _self.tax_rates(amounts.rates, currency, document_locale) }}
+                {% endif %}
 
                 {% if note.DISCOUNT_WITH_TAX > 0 %}
                 <tr>
                     <td class="table-3-1"><p>{{ 'Discount without tax'|trans({}, 'pdf', document_locale) }}</p></td>
-                    <td class="table-3-1 align-right"><p>- {{ format_money(note.DISCOUNT_WITHOUT_TAX, currency, document_locale) }}</p></td>
+                    <td class="table-3-1 align-right"><p>- {{ format_money(amounts.untaxed_discount, currency, document_locale) }}</p></td>
                 </tr>
                 <tr>
                     <td class="table-3-1"><p>{{ 'Discount with tax'|trans({}, 'pdf', document_locale) }}</p></td>
@@ -383,22 +364,32 @@
                 </tr>
                 <tr>
                     <td class="table-3-1"><p><strong>{{ 'Net total without tax'|trans({}, 'pdf', document_locale) }}</strong></p></td>
-                    <td class="table-3-1 align-right"><p><strong>{{ format_money(note.TOTAL_PRICE, currency, document_locale) }}</strong></p></td>
+                    <td class="table-3-1 align-right"><p><strong>{{ format_money(amounts.untaxed, currency, document_locale) }}</strong></p></td>
                 </tr>
                 {% endif %}
 
-                {# The totals below are the ones the module stored on the credit note: they are what
-                   the merchant accepted, discount included. #}
+                {# One row per tax rate, the base and the amount of the rate, postage and discount included, as on the invoice. #}
+                {% if not amounts.rates_before_discount %}
+                {{ _self.tax_rates(amounts.rates, currency, document_locale) }}
+                {% endif %}
+
                 <tr>
                     <td class="table-3-1"><p>{{ 'Total tax amount'|trans({}, 'pdf', document_locale) }}</p></td>
-                    <td class="table-3-1 align-right"><p>{{ format_money(note.TOTAL_PRICE_WITH_TAX - note.TOTAL_PRICE, currency, document_locale) }}</p></td>
+                    <td class="table-3-1 align-right"><p>{{ format_money(amounts.tax, currency, document_locale) }}</p></td>
                 </tr>
+                {# A tax of a fixed amount (an eco-contribution) is part of the base of its rate, and counted with the taxes. #}
+                {% if amounts.fixed_taxes > 0 %}
+                <tr>
+                    <td class="table-3-1"><p>{{ 'Of which fixed taxes'|trans({}, 'pdf', document_locale) }}</p></td>
+                    <td class="table-3-1 align-right"><p>{{ format_money(amounts.fixed_taxes, currency, document_locale) }}</p></td>
+                </tr>
+                {% endif %}
                 <tr>
                     <td class="table-3-1" style="background:#f6993c;">
                         <h3 style="color:white;">{{ 'Total with tax'|trans({}, 'pdf', document_locale) }}</h3>
                     </td>
                     <td class="table-3-1 align-right" style="background:#f6993c;">
-                        <h3 style="color:white;">{{ format_money(note.TOTAL_PRICE_WITH_TAX, currency, document_locale) }}</h3>
+                        <h3 style="color:white;">{{ format_money(amounts.taxed, currency, document_locale) }}</h3>
                     </td>
                 </tr>
             </table>
@@ -409,3 +400,12 @@
 {{ hook('credit-note.after-summary', {credit_note: credit_note_id}) }}
 
 {% endfor %}
+
+{% macro tax_rates(rates, currency, document_locale) %}
+                {% for row in rates %}
+                <tr>
+                    <td class="table-3-1"><p>{{ 'Tax %rate%'|trans({'%rate%': row.rate|format_number({max_fraction_digit: 2}, 'decimal', 'default', document_locale) ~ ' %'}, 'pdf', document_locale) }} <span>({{ format_money(row.base, currency, document_locale) }})</span></p></td>
+                    <td class="table-3-1 align-right"><p>{{ format_money(row.tax, currency, document_locale) }}</p></td>
+                </tr>
+                {% endfor %}
+{% endmacro %}
