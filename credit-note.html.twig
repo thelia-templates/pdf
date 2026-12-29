@@ -253,6 +253,15 @@
                     {{ format_address(order.INVOICE_ADDRESS, document_locale)|raw }}
                 {% endfor %}
             {% endif %}
+            {# A credit note keeps no identifier of its own: they are those of the invoice it corrects, frozen on the address of the order. #}
+            {% if note.ORDER_ID %}
+                {% for order in loop('credit-note.identifiers-order', 'order', {id: note.ORDER_ID, customer: '*'}) %}
+                    {% for invoiceAddress in loop('credit-note.identifiers', 'order_address', {id: order.INVOICE_ADDRESS}) %}
+                        {% if invoiceAddress.SIRET %}<p>{{ 'Company registration number'|trans({}, 'pdf', document_locale) }} : {{ invoiceAddress.SIRET }}</p>{% endif %}
+                        {% if invoiceAddress.VAT_NUMBER %}<p>{{ 'VAT number'|trans({}, 'pdf', document_locale) }} : {{ invoiceAddress.VAT_NUMBER }}</p>{% endif %}
+                    {% endfor %}
+                {% endfor %}
+            {% endif %}
         </td>
         <td></td>
     </tr>
