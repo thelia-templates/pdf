@@ -25,6 +25,7 @@ return [
     'Invoice REF' => 'Fatura ürün kodu',
     'Invoice address' => 'Fatura Adresi',
     'Invoice date' => 'Fatura tarihi',
+    'Due date' => 'Vade tarihi',
     'Notes:' => 'Notlar:',
     'Payment module' => 'Ödeme modülü',
     'Phone: ' => 'Telefon: ',

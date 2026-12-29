@@ -144,6 +144,11 @@
                 <tr>
                     <td><h3>{{ 'Invoice date'|trans({}, 'pdf', document_locale) }} : <span>{{ format_date(order.INVOICE_DATE, 'date') }}</span></h3></td>
                 </tr>
+                {% if order.DUE_DATE %}
+                <tr>
+                    <td><h3>{{ 'Due date'|trans({}, 'pdf', document_locale) }} : <span>{{ format_date(order.DUE_DATE, 'date', null, document_locale) }}</span></h3></td>
+                </tr>
+                {% endif %}
                 {% set invoice_number = order.INVOICE_REF %}
                 {% if not invoice_number or (config('pdf_invoice_ref_from') and (order.INVOICE_DATE|date('Y-m-d')) < config('pdf_invoice_ref_from')) %}
                 {% set invoice_number = 'FA' ~ order.REF|slice(3) %}

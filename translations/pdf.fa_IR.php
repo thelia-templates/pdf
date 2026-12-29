@@ -25,6 +25,7 @@ return [
     'Invoice REF' => 'شماره صورت حساب',
     'Invoice address' => 'آدرس صورتحساب',
     'Invoice date' => 'تاریخ فاکتور',
+    'Due date' => 'تاریخ سررسید',
     'Notes:' => 'یادداشت‌ها:',
     'Payment module' => 'ماژول پرداخت',
     'Phone: ' => 'شماره تماس: ',
