@@ -290,7 +290,7 @@
                 {{ hook('delivery.product-list', {order_product: component.ID, order: order_id}) }}
             </td>
             <td style="text-align:center;">
-                <p>{{ component.QUANTITY }}</p>
+                <p>{{ component.QUANTITY_DECIMALS > 0 ? component.QUANTITY|format_quantity(component.QUANTITY_DECIMALS, component.UNIT_CODE, document_locale) : component.QUANTITY }}</p>
             </td>
         </tr>
 

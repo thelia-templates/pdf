@@ -292,7 +292,7 @@
             <td></td>
             <td></td>
             <td></td>
-            <td><p class="align-center">{{ component.QUANTITY }}</p></td>
+            <td><p class="align-center">{{ component.QUANTITY_DECIMALS > 0 ? component.QUANTITY|format_quantity(component.QUANTITY_DECIMALS, component.UNIT_CODE, document_locale) : component.QUANTITY }}</p></td>
             <td></td>
         </tr>
 
