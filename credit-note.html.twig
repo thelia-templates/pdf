@@ -95,19 +95,21 @@
    session: the module hands over the title in the language of the document when it can. #}
 {% set requested_type_title = credit_note_type_title is defined ? (credit_note_type_title ?? '')|trim : '' %}
 
-{# Legal identifiers of the store, built once and printed both in the page footer and in the
-   imprint below. Each one shows up only when it has been filled in. #}
-{% set legal_identifiers = [] %}
-{% if config('store_siret') %}{% set legal_identifiers = legal_identifiers|merge(['SIRET: '|trans({}, 'pdf', document_locale) ~ config('store_siret')]) %}{% endif %}
-{% if config('store_ape_code') %}{% set legal_identifiers = legal_identifiers|merge(['APE code: '|trans({}, 'pdf', document_locale) ~ config('store_ape_code')]) %}{% endif %}
-{% if config('store_vat_intracom') %}{% set legal_identifiers = legal_identifiers|merge(['VAT: '|trans({}, 'pdf', document_locale) ~ config('store_vat_intracom')]) %}{% endif %}
-{% if config('store_eori') %}{% set legal_identifiers = legal_identifiers|merge(['EORI: '|trans({}, 'pdf', document_locale) ~ config('store_eori')]) %}{% endif %}
-{% if config('store_vat_exempt') == '1' %}{% set legal_identifiers = legal_identifiers|merge(['VAT not applicable, article 293 B of the French tax code'|trans({}, 'pdf', document_locale)]) %}{% endif %}
-{% if config('store_registration_exempt') == '1' %}{% set legal_identifiers = legal_identifiers|merge(['Exempt from registration with the trade and companies register (RCS) and the trade register (RM)'|trans({}, 'pdf', document_locale)]) %}{% endif %}
-{% if config('store_legal_mentions') %}{% set legal_identifiers = legal_identifiers|merge([config('store_legal_mentions')]) %}{% endif %}
-{# A shop that never filled the dedicated keys keeps printing its legacy free-text identifier. #}
-{% if legal_identifiers is empty and config('store_business_id') %}{% set legal_identifiers = [config('store_business_id')] %}{% endif %}
-
+{# The reverse charge is a fact of the order the credit note refunds: directive 2006/112/EC
+   requires the mention on the credit note of a buyer who owes the VAT himself, as on the
+   invoice. A `set` made inside a loop survives it only for a name that already existed
+   outside, which is why the flag is initialised here first. #}
+{% set vat_exempted = false %}
+{% set vat_exempted_number = '' %}
+{% if credit_note_order_id %}
+    {% for exemptedOrder in loop('credit_note_vat_exemption', 'order', {id: credit_note_order_id, customer: '*'}) %}
+        {% for exemptedAddress in loop('credit_note_vat_exemption_address', 'order_address', {id: exemptedOrder.INVOICE_ADDRESS}) %}
+            {% set vat_exempted = exemptedAddress.VAT_EXEMPTED %}
+            {% set vat_exempted_number = exemptedAddress.VAT_NUMBER %}
+        {% endfor %}
+    {% endfor %}
+{% endif %}
+{% set reverse_charge = vat_exempted ? 'Reverse charge: VAT due by the customer'|trans({}, 'pdf', document_locale) : '' %}
 <div class="pdf-footer">
     {{ hook('credit-note.footer-top', {credit_note: credit_note_id}) }}
     <table>
@@ -121,7 +123,7 @@
                 {% set city = config('store_zipcode') ~ ' ' ~ config('store_city') %}
                 {{ config('store_name') }}
                 {% if city|trim %} - {{ city }}{% endif %}
-                {% if legal_identifiers is not empty %} - {{ legal_identifiers|join(' - ') }}{% endif %}
+                {% include 'legal_identifiers.html.twig' with {layout: 'line', document_locale: document_locale, customer_vat_exempted: vat_exempted, customer_vat_number: vat_exempted_number, reverse_charge: reverse_charge} only %}
             </td>
             <td class="align-right">{{ 'page'|trans({}, 'pdf', document_locale) }} <span class="page-counter"></span></td>
         </tr>
@@ -214,7 +216,7 @@
                 {% if config('store_country') %}
                     {% for country in loop('credit-note.store-country', 'country', {visible: '*', id: config('store_country'), lang: document_lang}) %}<p>{{ country.TITLE }}</p>{% endfor %}
                 {% endif %}
-                {% for identifier in legal_identifiers %}<p>{{ identifier }}</p>{% endfor %}
+                {% include 'legal_identifiers.html.twig' with {layout: 'list', document_locale: document_locale, customer_vat_exempted: vat_exempted, customer_vat_number: vat_exempted_number, reverse_charge: reverse_charge} only %}
                 {% if config('store_phone') %}<p>{{ 'Phone: '|trans({}, 'pdf', document_locale) }}{{ config('store_phone') }}</p>{% endif %}
                 {% if config('store_email') %}<p>{{ 'Email: '|trans({}, 'pdf', document_locale) }}{{ config('store_email') }}</p>{% endif %}
             {% endif %}
