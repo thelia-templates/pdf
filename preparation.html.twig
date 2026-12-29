@@ -29,6 +29,8 @@
     .barcode p { font-size: 9px; margin: 0; }
 
     .tick-box { width: 4mm; height: 4mm; border: solid 1px #58585a; margin: 0 auto; }
+    /* A width of its own: dompdf narrows a percentage column as the others fill up, and the box loses its side. */
+    td.tick-cell { width: 8mm; }
 
     .nothing-to-pick { border-left: solid 3px #f6993c; padding: 3mm; }
     .nothing-to-pick p { font-size: 12px; }
@@ -143,7 +145,7 @@
             <td colspan="{{ has_locations ? 5 : 4 }}" class="picking-slip-order">{{ 'Order REF'|trans({}, 'pdf', document_locale) }} : {{ order.REF }}</td>
         </tr>
         <tr>
-            <td style="background:#f1f3f4;"></td>
+            <td class="tick-cell" style="background:#f1f3f4;"></td>
             <td style="background:#f1f3f4;">
                 <h3>{{ 'Ref'|trans({}, 'pdf', document_locale) }}</h3>
             </td>
@@ -164,7 +166,7 @@
         {% for product in printed_lines %}
         {% set is_bundle = (product.LINE_TYPE|default('')) == 'bundle' %}
         <tr{% if is_bundle %} class="bundle-header"{% endif %}>
-            <td style="text-align:center;">
+            <td class="tick-cell" style="text-align:center;">
                 {% if not is_bundle %}<div class="tick-box"></div>{% endif %}
             </td>
             <td>
@@ -187,7 +189,7 @@
         {% if is_bundle %}
             {% for component in bundle_components|filter(line => line.PARENT == product.ID)|sort((first, second) => [locations['line_' ~ first.ID] == '' ? 1 : 0, locations['line_' ~ first.ID], first.REF, first.PRODUCT_SALE_ELEMENTS_REF] <=> [locations['line_' ~ second.ID] == '' ? 1 : 0, locations['line_' ~ second.ID], second.REF, second.PRODUCT_SALE_ELEMENTS_REF]) %}
         <tr>
-            <td style="text-align:center;"><div class="tick-box"></div></td>
+            <td class="tick-cell" style="text-align:center;"><div class="tick-box"></div></td>
             <td>
                 <p class="bundle-component-detail">{{ component.REF }}{% if component.REF != component.PRODUCT_SALE_ELEMENTS_REF %} / {{ component.PRODUCT_SALE_ELEMENTS_REF }}{% endif %}</p>
             </td>
