@@ -266,6 +266,8 @@
     <col style="width: 8%; padding: 1mm;" />
     <col style="width: 15%; padding: 1mm;" />
 
+    {# Printed again on top of every page the lines run over. #}
+    <thead>
     <tr class="table-1">
         <td><h4>{{ 'Product'|trans({}, 'pdf', document_locale) }}</h4></td>
         <td><h4 class="align-center">{{ 'Unit. price'|trans({}, 'pdf', document_locale) }}</h4></td>
@@ -274,6 +276,8 @@
         <td><h4 class="align-center">{{ 'Quantity'|trans({}, 'pdf', document_locale) }}</h4></td>
         <td style="background:#f6993c"><h4 style="color:white;" class="align-center">{{ 'Total with tax'|trans({}, 'pdf', document_locale) }}</h4></td>
     </tr>
+    </thead>
+    <tbody>
     {% for detail in loop('credit-note.details', 'credit-note-detail', {credit_note_id: credit_note_id}) %}
         {% if detail.ORDER_PRODUCT_ID %}{% set hasOrderLines = true %}{% endif %}
         {% set unit_tax = detail.PRICE_WITH_TAX - detail.PRICE %}
@@ -309,6 +313,7 @@
 
         {{ hook('credit-note.after-detail', {credit_note: credit_note_id, credit_note_detail: detail.ID}) }}
     {% endfor %}
+    </tbody>
 </table>
 
 {{ hook('credit-note.after-products', {credit_note: credit_note_id}) }}

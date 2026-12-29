@@ -142,6 +142,8 @@
     <col style="width: 18%; padding: 1.5mm;" />
     <col style="width: 18%; padding: 1.5mm;" />
     <col style="width: 16%; padding: 1.5mm;" />
+    {# Printed again on top of every page the lines run over. #}
+    <thead>
     <tr>
         <td style="background:#f1f3f4;"><h3 style="color:#58585a;">{{ 'Product'|trans({}, 'pdf', document_locale) }}</h3></td>
         <td style="background:#f1f3f4;"><h3 style="color:#58585a; text-align:center;">{{ 'Quantity'|trans({}, 'pdf', document_locale) }}</h3></td>
@@ -149,6 +151,8 @@
         <td style="background:#f6993c;"><h3 style="color:white; text-align:right;">{{ 'Negotiated price'|trans({}, 'pdf', document_locale) }}</h3></td>
         <td style="background:#f1f3f4;"><h3 style="color:#58585a; text-align:right;">{{ 'Total without tax'|trans({}, 'pdf', document_locale) }}</h3></td>
     </tr>
+    </thead>
+    <tbody>
     {% for line in lines %}
     <tr>
         <td>
@@ -161,6 +165,7 @@
         <td style="text-align:right;"><p>{{ line.total }}</p></td>
     </tr>
     {% endfor %}
+    </tbody>
 </table>
 
 {{ hook('quote.after-products', {quote_id: quote_id}) }}

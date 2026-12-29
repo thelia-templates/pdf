@@ -221,6 +221,8 @@
         <col style="width: 23%; padding: 1.5mm;" />
         <col style="width: 65%; padding: 1.5mm;" />
         <col style="width: 12%; padding: 1.5mm;" />
+        {# Printed again on top of every page the lines run over. #}
+        <thead>
         <tr>
             <td style="background:#f1f3f4;" >
                 <h3 style="color:#58585a;">{{ 'Ref'|trans({}, 'pdf', document_locale) }}</h3>
@@ -232,6 +234,8 @@
                 <h3 style="color:white; text-align:center;">{{ 'Quantity'|trans({}, 'pdf', document_locale) }}</h3>
             </td>
         </tr>
+        </thead>
+        <tbody>
         {# What the parcel holds. A bundle is not a thing to pack: its components are. They are printed
            under their bundle, matched on `PARENT` whatever the order of the line ids, and the bundle
            line is a header without quantity. The delivery note of one shipment carries the components
@@ -294,6 +298,7 @@
             {% endfor %}
         {% endif %}
         {% endfor %}
+        </tbody>
     </table>
 
     {# What the buyer wrote for whoever receives the parcel. It belongs on this document
