@@ -182,7 +182,7 @@
             </td>
             {% if has_locations %}<td><p>{{ locations['line_' ~ product.ID] }}</p></td>{% endif %}
             <td style="text-align:center;">
-                {% if not is_bundle %}<p>{{ product.QUANTITY }}</p>{% endif %}
+                {% if not is_bundle %}<p>{{ product.QUANTITY_DECIMALS > 0 ? product.QUANTITY|format_quantity(product.QUANTITY_DECIMALS, product.UNIT_CODE, document_locale) : product.QUANTITY }}</p>{% endif %}
             </td>
         </tr>
 
@@ -203,7 +203,7 @@
             </td>
             {% if has_locations %}<td><p>{{ locations['line_' ~ component.ID] }}</p></td>{% endif %}
             <td style="text-align:center;">
-                <p>{{ component.QUANTITY }}</p>
+                <p>{{ component.QUANTITY_DECIMALS > 0 ? component.QUANTITY|format_quantity(component.QUANTITY_DECIMALS, component.UNIT_CODE, document_locale) : component.QUANTITY }}</p>
             </td>
         </tr>
             {% endfor %}
