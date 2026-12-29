@@ -137,6 +137,11 @@
         <col style="width: {{ has_locations ? 46 : 60 }}%; padding: 1.5mm;" />
         {% if has_locations %}<col style="width: 14%; padding: 1.5mm;" />{% endif %}
         <col style="width: 14%; padding: 1.5mm;" />
+        {# Printed again on top of every page the lines run over: a sheet pulled apart still says whose it is. #}
+        <thead>
+        <tr>
+            <td colspan="{{ has_locations ? 5 : 4 }}" class="picking-slip-order">{{ 'Order REF'|trans({}, 'pdf', document_locale) }} : {{ order.REF }}</td>
+        </tr>
         <tr>
             <td style="background:#f1f3f4;"></td>
             <td style="background:#f1f3f4;">
@@ -154,6 +159,8 @@
                 <h3 style="color:white; text-align:center;">{{ 'Quantity'|trans({}, 'pdf', document_locale) }}</h3>
             </td>
         </tr>
+        </thead>
+        <tbody>
         {% for product in printed_lines %}
         {% set is_bundle = (product.LINE_TYPE|default('')) == 'bundle' %}
         <tr{% if is_bundle %} class="bundle-header"{% endif %}>
@@ -200,6 +207,7 @@
             {% endfor %}
         {% endif %}
         {% endfor %}
+        </tbody>
     </table>
     {% endif %}
 
