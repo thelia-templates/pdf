@@ -4,7 +4,7 @@ All notable changes to this template are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the template adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.6.0] 2026-12-31
 
 The invoice and the delivery note print the notes the shop wrote for the customer, and the invoice prints every payment part of an order. Needs Thelia core 3.5.0, whose Twig function `order_customer_notes` reads the notes and whose `order_payment_part` loop lists the payment parts: with an older core the two documents fail to render.
 
@@ -119,6 +119,7 @@ First release of the Twig template, rendered by dompdf.
 ### Changed
 - The store imprint is printed once, next to the document information, and the running footer is condensed to a single line, to keep the printed page count down.
 
+[1.6.0]: https://github.com/thelia-templates/pdf/releases/tag/1.6.0
 [1.2.0]: https://github.com/thelia-templates/pdf/releases/tag/1.2.0
 [1.1.0]: https://github.com/thelia-templates/pdf/releases/tag/1.1.0
 [1.0.0]: https://github.com/thelia-templates/pdf/releases/tag/1.0.0
